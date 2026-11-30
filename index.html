@@ -283,14 +283,14 @@ html{-webkit-text-size-adjust:100%}body{overscroll-behavior-y:none}
       <div class="fh"><span id="fhl">새로 배운 것</span><button type="button" id="clr" hidden>임시 저장 지우기</button><input type="date" id="fd" aria-label="기록 날짜"></div>
       <input id="ft" maxlength="120" placeholder="무엇을 배웠나요?" aria-label="제목">
       <div class="tb" id="tb" role="toolbar" aria-label="서식">
-        <button type="button" class="chip" id="pvb" aria-pressed="false">미리보기</button><button type="button" class="chip" data-t="b"><b>굵게</b></button><button type="button" class="chip" data-t="h">제목</button><button type="button" class="chip" data-t="ul">목록</button><button type="button" class="chip" data-t="ck">체크</button><button type="button" class="chip" data-t="code">코드</button><button type="button" class="chip" data-t="table">표</button><button type="button" class="chip" data-t="quote">인용</button><button type="button" class="chip" id="addq">문제</button><button type="button" class="chip" data-t="link">기록 연결</button><button type="button" class="chip" id="addpic">사진 추가</button><button type="button" class="chip" id="tpl">틀 넣기</button><button type="button" class="chip" id="pinb" aria-pressed="false">맨 위에 고정</button>
+        <button type="button" class="chip" id="planb" aria-pressed="false">학습 예정으로</button><button type="button" class="chip" id="pvb" aria-pressed="false">미리보기</button><button type="button" class="chip" data-t="b"><b>굵게</b></button><button type="button" class="chip" data-t="h">제목</button><button type="button" class="chip" data-t="ul">목록</button><button type="button" class="chip" data-t="ck">체크</button><button type="button" class="chip" data-t="code">코드</button><button type="button" class="chip" data-t="table">표</button><button type="button" class="chip" data-t="quote">인용</button><button type="button" class="chip" id="addq">문제</button><button type="button" class="chip" data-t="link">기록 연결</button><button type="button" class="chip" id="addpic">사진 추가</button><button type="button" class="chip" id="tpl">틀 넣기</button><button type="button" class="chip" id="pinb" aria-pressed="false">맨 위에 고정</button>
       </div>
       <textarea id="fn" rows="5" maxlength="4000" placeholder="핵심 내용, 헷갈렸던 점… 위 버튼을 누르면 코드, 표, 체크 목록이 자동으로 들어가요" aria-label="내용"></textarea>
       <div class="nt open" id="pv" hidden></div>
       <div class="wsug" id="wsug"></div><div class="pics" id="pics"></div>
       <div class="trow"><input id="fg" maxlength="60" placeholder="분야 (쉼표로 여러 개)" aria-label="분야"><span id="tsug" style="display:contents"></span></div>
       <div class="trow"><input id="fgr" maxlength="30" placeholder="묶음 (예: 2026-2학기)" aria-label="묶음" style="flex:1 1 140px;border:0;background:var(--soft);border-radius:10px;padding:8px 12px;font-size:16px;outline:none"><span id="gsug" style="display:contents"></span><input type="file" id="pf" accept="image/*" multiple hidden></div>
-      <div class="ff"><small id="hint">⌘↵ 저장 · esc 닫기</small><div><button type="button" class="btn" id="cancel">취소</button> <button type="submit" class="btn pri">저장</button></div></div>
+      <div class="ff"><small id="hint">⌘↵ 저장 · esc 닫기</small><button type="button" class="btn" id="pdel" hidden>예정 삭제</button><div><button type="button" class="btn" id="cancel">취소</button> <button type="submit" class="btn pri" id="savb">저장</button></div></div>
     </form>
   </div>
   <div class="lay solid" data-s="saving"><svg width="26" height="26" viewBox="0 0 26 26" id="spin"><path d="M13 3a10 10 0 0 1 10 10" /></svg></div>
@@ -340,21 +340,21 @@ function kick(){if(!running){running=true;requestAnimationFrame(tick)}}
 function tick(){const t=now();let b=false;for(const d of drawers)if(d(t))b=true;if(b)requestAnimationFrame(tick);else running=false}
 
 /* data */
-let entries=[],tagF='',favOnly=false,view='log',grpF='',dayF='',heatK='',ORDER=[],trashV=false,trash=[],SAMPLE=null,TM=null,BL=null;
+let entries=[],tagF='',favOnly=false,view='log',grpF='',dayF='',heatK='',ORDER=[],plans=[],planV=false,planEdit=null,fromPlan=null,planOpen=false,trashV=false,trash=[],SAMPLE=null,TM=null,BL=null;
 const store={mode:'',col:null,
   async init(){
     let db=null,id=null;
     try{if(window.claude&&claude.use){db=await claude.use('db');const u=await claude.use('user');id=u?await u.id():null;try{SAMPLE=await claude.use('sample')}catch(e){}showAI();}}catch(e){}
     if(db&&id){this.mode='cloud';this.col=db.collection('data/users/'+id);
       const timer=setTimeout(()=>{$('status').textContent='저장소에 아직 연결하지 못했어요. 잠시 후 다시 확인해 주세요.'},10000);
-      this.col.onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(timer);setStatus()}entries=s.docs.map(d=>({...d.data(),id:d.id}));render()},
+      this.col.onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(timer);setStatus()}const all=s.docs.map(d=>({...d.data(),id:d.id}));entries=all.filter(x=>!x.plan);plans=all.filter(x=>x.plan);render()},
         e=>{clearTimeout(timer);$('status').textContent='저장소 연결이 끊겼어요 ('+e.code+'). 새로고침하면 다시 연결돼요.'});
-    }else{this.mode='local';try{entries=JSON.parse(localStorage.getItem('learnlog.v1')||'[]')}catch(e){entries=[]}try{trash=JSON.parse(localStorage.getItem('learnlog.trash')||'[]').filter(x=>x&&typeof x.id==='string'&&typeof x.title==='string'&&Date.now()-Number(x.deletedAt)<30*864e5)}catch(e){trash=[]}render()}
+    }else{this.mode='local';try{entries=JSON.parse(localStorage.getItem('learnlog.v1')||'[]')}catch(e){entries=[]}plans=entries.filter(x=>x&&x.plan);entries=entries.filter(x=>x&&!x.plan);try{trash=JSON.parse(localStorage.getItem('learnlog.trash')||'[]').filter(x=>x&&typeof x.id==='string'&&typeof x.title==='string'&&Date.now()-Number(x.deletedAt)<30*864e5)}catch(e){trash=[]}render()}
     setStatus()},
-  async put(e){const{id,...body}=e;if(trash.some(x=>x.id===id))trash=trash.filter(x=>x.id!==id);const i=entries.findIndex(x=>x.id===id);i<0?entries.push(e):entries[i]=e;render();
+  async put(e){const{id,...body}=e;if(trash.some(x=>x.id===id))trash=trash.filter(x=>x.id!==id);if(e.plan){const i=plans.findIndex(x=>x.id===id);i<0?plans.push(e):plans[i]=e}else{const i=entries.findIndex(x=>x.id===id);i<0?entries.push(e):entries[i]=e}render();
     if(this.mode==='cloud')await this.col.doc(id).set(body);else this.saveLocal()},
-  async del(id){const gone=entries.find(x=>x.id===id);if(gone&&this.mode==='local')trash.push({...gone,deletedAt:Date.now()});entries=entries.filter(x=>x.id!==id);render();if(this.mode==='cloud')await this.col.doc(id).delete();else this.saveLocal()},
-  saveLocal(){try{localStorage.setItem('learnlog.v1',JSON.stringify(entries));localStorage.setItem('learnlog.trash',JSON.stringify(trash))}catch(e){}}};
+  async del(id){const gone=entries.find(x=>x.id===id);if(gone&&this.mode==='local')trash.push({...gone,deletedAt:Date.now()});entries=entries.filter(x=>x.id!==id);plans=plans.filter(x=>x.id!==id);render();if(this.mode==='cloud')await this.col.doc(id).delete();else this.saveLocal()},
+  saveLocal(){try{localStorage.setItem('learnlog.v1',JSON.stringify([...entries,...plans]));localStorage.setItem('learnlog.trash',JSON.stringify(trash))}catch(e){}}};
 function setStatus(){document.querySelector('.bk').hidden=store.mode==='cloud'||!!window.claude;$('status').textContent=store.mode==='cloud'?'내 계정에 나만 볼 수 있게 저장돼요.':bkText()}
 
 /* dates */
@@ -436,6 +436,8 @@ function render(){TM=null;BL=null;
   else if(!list.length){$('list').innerHTML=n?`<div class="empty"><b>조건에 맞는 기록이 없어요</b>필터를 바꿔 보세요.</div>`:`<div class="empty"><b>아직 기록이 없어요</b>${TOUCH?'아래 버튼을 눌러 오늘 배운 것을 남겨 보세요.':'아래 버튼이나 <kbd>N</kbd> 키로 오늘 배운 것을 남겨 보세요.'}</div>`}
   else{const pins=dayF?[]:list.filter(e=>e.pin),rest=pins.length?list.filter(e=>!e.pin):list,g=[];for(const e of rest){const k=dkey(e.createdAt);if(!g.length||g[g.length-1].k!==k)g.push({k,ms:e.createdAt,a:[]});g[g.length-1].a.push(e)}
     $('list').innerHTML=(pins.length?`<div class="day"><div class="dl"><b>고정됨</b><span>${pins.length}개</span></div><div class="items">${pins.map(itemH).join('')}</div></div>`:'')+g.map(x=>{const[l,s]=dayLabel(x.ms);return`<div class="day"><div class="dl"><b>${l}</b><span>${s}</span></div><div class="items">${x.a.map(itemH).join('')}</div></div>`}).join('')}
+  if(!trashV&&!dayF&&!tagF&&!grpF&&!favOnly&&plans.length)$('list').insertAdjacentHTML('afterbegin',planH());
+  const pn=plans.filter(p=>p.planAt<=addDays(Date.now(),0)).length;if(pn)$('sub').textContent=`오늘 학습할 것 ${pn}개 · `+$('sub').textContent;
   measure();renderReview();renderHeat();hydrate();fcBar();renderMore();drawDet();
   const tw=wk(Date.now());
   $('k1').textContent=n;$('k2').textContent=entries.filter(e=>wk(e.createdAt)===tw).length;$('k3').textContent=st;$('k4').textContent=tc.length;
@@ -516,8 +518,8 @@ addEventListener('pointerup',()=>P.to(0));
 
 function tagSug(){const tc=tagCounts().slice(0,5);$('tsug').innerHTML=tc.map(([t])=>`<button type="button" class="chip" data-t="${esc(t)}">#${esc(t)}</button>`).join('')}
 $('tsug').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){const cur=$('fg').value.split(/[,，]/).map(t=>t.trim()).filter(Boolean);if(!cur.includes(c.dataset.t))cur.push(c.dataset.t);$('fg').value=cur.join(', ');$('form').dispatchEvent(new Event('input',{bubbles:true}))}});
-function openCompose(e){clearTimeout(toastT);editId=e?e.id:null;$('fhl').textContent=e?'수정하기':'새로 배운 것';
-  const d=new Date(e?e.createdAt:Date.now());$('fd').value=dkey(+d);$('fd').max=dkey(Date.now());
+function openCompose(e){clearTimeout(toastT);planEdit=null;fromPlan=null;$('planb').hidden=!!e;editId=e?e.id:null;$('fhl').textContent=e?'수정하기':'새로 배운 것';
+  const d=new Date(e?e.createdAt:Date.now());$('fd').value=dkey(+d);setPlan(false);
   $('ft').value=e?e.title:'';$('fn').value=e?e.note||'':'';$('fg').value=e?e.tag||'':'';$('clr').hidden=true;$('fgr').value=e?e.grp||'':(grpF||lsGet('learnlog.grp')||'');pend=[];keep=e&&e.imgs?[...e.imgs]:[];setPin(!!(e&&e.pin));wsLast='';$('wsug').innerHTML='';$('addpic').hidden=store.mode==='cloud';gSug();drawPics();
   if(!e){const d=draft();if(d&&(d.t||d.n)){$('ft').value=String(d.t||'').slice(0,120);$('fn').value=String(d.n||'').slice(0,4000);$('fg').value=String(d.g||'').slice(0,30);$('fhl').textContent='임시 저장된 내용';$('clr').hidden=false}}setPv(false);$('ft').removeAttribute('aria-invalid');$('ft').placeholder='무엇을 배웠나요?';grow();tagSug();
   guard();go('compose');$('ft').focus({preventScroll:true})}
@@ -526,12 +528,15 @@ $('newbtn').addEventListener('click',()=>openCompose());
 $('cancel').addEventListener('click',closeCompose);
 $('form').addEventListener('submit',e=>{e.preventDefault();save()});
 async function save(){setPv(false);const title=$('ft').value.trim();if(!title){$('ft').setAttribute('aria-invalid','true');$('ft').placeholder='제목을 먼저 적어 주세요';$('ft').focus();return}
+  if(planV){const dv=$('fd').value,po=planEdit&&plans.find(x=>x.id===planEdit),pl={id:po?po.id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),plan:true,title,note:$('fn').value.trim(),tag:normTags($('fg').value),grp:$('fgr').value.trim(),planAt:/^\d{4}-\d\d-\d\d$/.test(dv)?+new Date(dv+'T00:00:00'):addDays(Date.now(),1),createdAt:po?po.createdAt:Date.now(),updatedAt:Date.now()};
+    document.activeElement.blur();go('saving');try{await Promise.all([store.put(pl),wait(420)])}catch(err){toast('저장하지 못했어요. 다시 시도해 주세요');return}
+    go('done');await wait(600);const pd=new Date(pl.planAt);toast(po?'예정을 수정했어요':`${pd.getMonth()+1}월 ${pd.getDate()}일 학습 예정에 넣었어요`);return}
   const old=editId&&entries.find(x=>x.id===editId);
   const e={...(old||{}),id:old?old.id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),title,note:$('fn').value.trim(),tag:normTags($('fg').value),grp:$('fgr').value.trim(),pin:pinV,imgs:[...keep,...pend.map(p=>p.k)],
     starred:old?!!old.starred:false,createdAt:pickDate(old?old.createdAt:Date.now()),updatedAt:Date.now()};
   document.activeElement.blur();go('saving');
   try{if(old&&old.title!==title){const from='[['+old.title+']]',to='[['+title+']]';for(const x of entries.filter(x=>x.id!==e.id&&String(x.note||'').includes(from)))await store.put({...x,note:x.note.split(from).join(to),updatedAt:Date.now()})}for(const p of pend)await idbPut(p.k,p.blob);lsSet('learnlog.grp',e.grp||null);await Promise.all([store.put(e),wait(520)])}catch(err){toast('저장하지 못했어요. 다시 시도해 주세요','다시 열기',()=>openCompose(e));return}
-  if(!old)dropDraft();go('done');await wait(700);toast(old?'수정했어요':'기록했어요','보기',()=>jump(e.id))}
+  if(fromPlan){const fp=fromPlan;fromPlan=null;try{await store.del(fp)}catch(x){}}else if(!old)dropDraft();go('done');await wait(700);toast(old?'수정했어요':'기록했어요','보기',()=>jump(e.id))}
 function toast(msg,act,fn,ms=2600){clearTimeout(toastT);$('tmsg').textContent=msg;$('tact').textContent=act||'';$('tact').onclick=()=>{clearTimeout(toastT);go('idle');fn&&fn()};
   go('toast');toastT=setTimeout(()=>{if(state==='toast')go('idle')},ms)}
 $('tmsg').addEventListener('click',()=>{if(state==='toast'){clearTimeout(toastT);go('idle')}});
@@ -573,7 +578,7 @@ addEventListener('keydown',e=>{const k=e.key,mod=e.metaKey||e.ctrlKey,typing=/IN
 /* draft: an unfinished new entry survives closing the sheet or the app */
 function draft(){try{return JSON.parse(localStorage.getItem('learnlog.draft')||'null')}catch(x){return null}}
 function dropDraft(){try{localStorage.removeItem('learnlog.draft')}catch(x){}}
-$('form').addEventListener('input',()=>{if(editId)return;try{localStorage.setItem('learnlog.draft',JSON.stringify({t:$('ft').value,n:$('fn').value,g:$('fg').value}))}catch(x){}});
+$('form').addEventListener('input',()=>{if(editId||planEdit||fromPlan||planV)return;try{localStorage.setItem('learnlog.draft',JSON.stringify({t:$('ft').value,n:$('fn').value,g:$('fg').value}))}catch(x){}});
 $('clr').onclick=()=>{dropDraft();$('ft').value=$('fn').value=$('fg').value='';$('clr').hidden=true;$('fhl').textContent='새로 배운 것';$('ft').focus({preventScroll:true})};
 /* calendar heatmap */
 function renderHeat(){const cnt=new Map();for(const e of entries){const k=dkey(e.createdAt);cnt.set(k,(cnt.get(k)||0)+1)}
@@ -632,7 +637,7 @@ let picT=0;$('pf').onchange=async ev=>{clearTimeout(picT);const fs=[...ev.target
 const blobToData=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b)});
 function dataToBlob(d){const m=/^data:(image\/(?:jpeg|png|webp|gif));base64,([A-Za-z0-9+/=]+)$/.exec(d);if(!m)return null;const s=atob(m[2]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new Blob([u],{type:m[1]})}
 async function takeImgs(x,v){if(!Array.isArray(x.imgs)||!Array.isArray(x._img))return;for(let i=0;i<Math.min(3,x.imgs.length);i++){const k=String(x.imgs[i]),b=typeof x._img[i]==='string'?dataToBlob(x._img[i]):null;if(b&&/^[\w-]{1,40}$/.test(k)){try{await idbPut(k,b);v.imgs.push(k)}catch(e){}}}}
-$('bk').onclick=async()=>{const out=[];for(const e of entries){const o={...e};if(e.imgs&&e.imgs.length){o._img=[];for(const k of e.imgs){const b=await idbGet(k);o._img.push(b?await blobToData(b):'')}}out.push(o)}
+$('bk').onclick=async()=>{const out=[];for(const e of [...entries,...plans]){const o={...e};if(e.imgs&&e.imgs.length){o._img=[];for(const k of e.imgs){const b=await idbGet(k);o._img.push(b?await blobToData(b):'')}}out.push(o)}
   dl('imprint-백업-'+dkey(Date.now())+'.json',JSON.stringify(out),'application/json');lsSet('learnlog.bk',String(Date.now()));setStatus()};
 setTimeout(async()=>{if(store.mode!=='local'||!entries.length)return;const used=new Set([...entries,...trash].flatMap(e=>e.imgs||[]));for(const k of await idbKeys())if(!used.has(k))idbDel(k)},8000);
 
@@ -796,25 +801,43 @@ $('tb').addEventListener('click',ev=>{const b=ev.target.closest('[data-t]');if(!
 /* bulk add: text written by Claude in a plain "Imprint format" becomes one or more entries */
 const normTags=v=>[...new Set(String(v).split(/[,，]/).map(t=>t.trim().replace(/^#/,'')).filter(Boolean))].slice(0,5).join(', ').slice(0,60);
 function parseBulk(txt){const out=[];let t=String(txt).replace(/\r/g,'').trim();const f=/^(`{3,}|~{3,})[^\n]*\n([\s\S]*)\n\1\s*$/.exec(t);if(f)t=f[2];
-  for(const blk of t.split(/\n[ \t]*-{3,}[ \t]*\n/)){const ls=blk.trim().split('\n');if(!ls[0]||!ls[0].trim())continue;const title=ls.shift().replace(/^#+\s*/,'').replace(/^제목\s*[:：]\s*/,'').trim().slice(0,120);let tag='',grp='';
-    while(ls.length){const m=/^(분야|태그|묶음)\s*[:：]\s*(.*)$/.exec(ls[0].trim());if(!m)break;if(m[1]==='묶음')grp=m[2].trim().slice(0,30);else tag=m[2];ls.shift()}
-    if(title)out.push({title,tag:normTags(tag),grp,note:ls.join('\n').trim().slice(0,4000)})}
+  for(const blk of t.split(/\n[ \t]*-{3,}[ \t]*\n/)){const ls=blk.trim().split('\n');if(!ls[0]||!ls[0].trim())continue;const title=ls.shift().replace(/^#+\s*/,'').replace(/^제목\s*[:：]\s*/,'').trim().slice(0,120);let tag='',grp='',at=0;
+    while(ls.length){const m=/^(분야|태그|묶음|예정)\s*[:：]\s*(.*)$/.exec(ls[0].trim());if(!m)break;if(m[1]==='묶음')grp=m[2].trim().slice(0,30);else if(m[1]==='예정'){const dm=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(m[2].trim());if(dm)at=+new Date(+dm[1],dm[2]-1,+dm[3])}else tag=m[2];ls.shift()}
+    if(title)out.push({title,tag:normTags(tag),grp,note:ls.join('\n').trim().slice(0,4000),...(at?{plan:true,planAt:at}:{})})}
   return out.slice(0,50)}
 function bulkSum(){const a=parseBulk($('bta').value);$('bsum').textContent=a.length?`기록 ${a.length}개로 들어가요: ${a.slice(0,4).map(x=>x.title).join(', ')}${a.length>4?' 외 '+(a.length-4)+'개':''}`:'';$('badd').textContent=a.length>1?a.length+'개 추가':'추가';$('badd').disabled=!a.length}
 function openBulk(txt){$('bta').value=String(txt||'').slice(0,200000);$('bulk').hidden=false;bulkSum();guard()}
 function closeBulk(){$('bulk').hidden=true}
 $('bta').addEventListener('input',bulkSum);$('bulkx').onclick=closeBulk;$('bclose').onclick=closeBulk;
 $('badd').onclick=async()=>{const a=parseBulk($('bta').value);if(!a.length)return;closeBulk();const now=Date.now();
-  try{for(let i=0;i<a.length;i++)await store.put({id:'e'+(now+i).toString(36)+Math.random().toString(36).slice(2,6),...a[i],starred:false,createdAt:now+i,updatedAt:now});setView('log');toast(a.length+'개를 추가했어요')}catch(e){toast('추가하지 못했어요. 다시 시도해 주세요')}};
+  try{for(let i=0;i<a.length;i++)await store.put({id:(a[i].plan?'p':'e')+(now+i).toString(36)+Math.random().toString(36).slice(2,6),...a[i],starred:false,createdAt:now+i,updatedAt:now});setView('log');toast(a.length+'개를 추가했어요')}catch(e){toast('추가하지 못했어요. 다시 시도해 주세요')}};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('bulk').hidden){closeBulk();e.stopImmediatePropagation()}},true);
+
+/* planned study: write down what to learn and when; it surfaces on that day and turns into a normal entry */
+function setPlan(on){planV=on;const b=$('planb'),fd=$('fd'),today=dkey(Date.now());b.setAttribute('aria-pressed',on);b.textContent=on?'학습 예정':'학습 예정으로';$('savb').textContent=on?(planEdit?'예정 저장':'예정에 추가'):'저장';
+  if(on){fd.removeAttribute('max');if(planEdit)fd.removeAttribute('min');else{fd.min=today;if(fd.value<=today)fd.value=dkey(addDays(Date.now(),1))}$('fhl').textContent=planEdit?'학습 예정 수정':'학습 예정';$('ft').placeholder='무엇을 학습할 건가요?'}
+  else{fd.removeAttribute('min');fd.max=today;if(fd.value>today)fd.value=today;if($('fhl').textContent.startsWith('학습 예정'))$('fhl').textContent='새로 배운 것';$('ft').placeholder='무엇을 배웠나요?'}
+  $('pdel').hidden=!(on&&planEdit)}
+$('planb').onclick=()=>setPlan(!planV);
+function fillFrom(p){$('ft').value=p.title;$('fn').value=p.note||'';$('fg').value=p.tag||'';$('fgr').value=p.grp||'';$('clr').hidden=true;grow();vvFit()}
+function editPlan(p){openCompose();planEdit=p.id;fillFrom(p);$('fd').value=dkey(p.planAt);setPlan(true)}
+function startPlan(p){openCompose();fromPlan=p.id;fillFrom(p);$('planb').hidden=true;$('fhl').textContent='학습 시작';$('fd').value=dkey(Date.now())}
+$('pdel').onclick=()=>{const p=plans.find(x=>x.id===planEdit);if(!p)return;closeCompose();safe(store.del(p.id));toast('예정을 삭제했어요','되돌리기',()=>safe(store.put(p)))};
+function planH(){const t0=addDays(Date.now(),0),ps=[...plans].sort((a,b)=>a.planAt-b.planAt),due=ps.filter(p=>p.planAt<=t0),later=ps.filter(p=>p.planAt>t0);
+  const card=p=>{const dd=Math.round((addDays(p.planAt,0)-t0)/864e5),d=new Date(p.planAt),when=dd===0?'오늘':dd<0?`${-dd}일 지남`:dd===1?'내일':`${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일`;
+    return`<article class="it pl" data-pid="${esc(p.id)}" tabindex="0"><div class="ih"><h3>${esc(p.title)}</h3></div>${p.note?`<div class="nt">${md(p.note)}</div>`:''}<div class="meta"><span class="tag">${when}</span>${tagH(p)}${p.grp?`<span>${esc(p.grp)}</span>`:''}</div><div class="rbtn" style="margin-top:12px"><button class="btn ${dd<=0?'pri':'sec'}" data-ps="${esc(p.id)}">${dd<=0?'학습 시작':'미리 학습하기'}</button></div></article>`};
+  return(due.length?`<div class="day"><div class="dl"><b>오늘 학습할 것</b><span>${due.length}개</span></div><div class="items">${due.map(card).join('')}</div></div>`:'')+(later.length?`<div class="day"><div class="dl"><b>학습 예정</b><span>${later.length}개</span> <button class="lnk" data-pt="1" style="min-height:32px">${planOpen?'접기':'펼치기'}</button></div>${planOpen?`<div class="items">${later.map(card).join('')}</div>`:'<div></div>'}</div>`:'')}
+$('list').addEventListener('click',ev=>{const st=ev.target.closest('[data-ps]'),tg=ev.target.closest('[data-pt]'),c=ev.target.closest('.pl');
+  if(tg){planOpen=!planOpen;render();return}if(st){const p=plans.find(x=>x.id===st.dataset.ps);if(p)startPlan(p);return}
+  if(c&&!ev.target.closest('input,a,img,button,.spo')){const p=plans.find(x=>x.id===c.dataset.pid);if(p)editPlan(p)}});
 
 /* backup: this app keeps data on the device only */
 $('rs').onclick=()=>$('rf').click();
 $('rf').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;
   try{const a=JSON.parse(await f.text());if(!Array.isArray(a))throw 0;let c=0;
     for(const x of a){if(!x||typeof x.id!=='string'||typeof x.title!=='string'||!(Number(x.createdAt)>0))continue;
-      const v={id:x.id.slice(0,60),title:x.title.slice(0,120),note:String(x.note||'').slice(0,4000),tag:String(x.tag||'').slice(0,60),starred:!!x.starred,createdAt:Number(x.createdAt),updatedAt:Number(x.updatedAt)||Number(x.createdAt),rv:Math.max(0,Math.min(9,Math.floor(Number(x.rv)||0))),due:Number(x.due)||0,ms:Math.max(0,Math.min(999,Math.floor(Number(x.ms)||0))),grp:String(x.grp||'').slice(0,30),pin:!!x.pin,ok:Math.max(0,Math.min(9999,Math.floor(Number(x.ok)||0))),imgs:[]};await takeImgs(x,v);
-      const i=entries.findIndex(e=>e.id===v.id);if(i<0){entries.push(v);c++}else if(v.updatedAt>(entries[i].updatedAt||0)){entries[i]=v;c++}}
+      const v={id:x.id.slice(0,60),title:x.title.slice(0,120),note:String(x.note||'').slice(0,4000),tag:String(x.tag||'').slice(0,60),starred:!!x.starred,createdAt:Number(x.createdAt),updatedAt:Number(x.updatedAt)||Number(x.createdAt),rv:Math.max(0,Math.min(9,Math.floor(Number(x.rv)||0))),due:Number(x.due)||0,ms:Math.max(0,Math.min(999,Math.floor(Number(x.ms)||0))),grp:String(x.grp||'').slice(0,30),pin:!!x.pin,ok:Math.max(0,Math.min(9999,Math.floor(Number(x.ok)||0))),imgs:[]};if(x.plan){v.plan=true;v.planAt=Number(x.planAt)||addDays(Date.now(),0)}await takeImgs(x,v);
+      const L=v.plan?plans:entries,i=L.findIndex(e=>e.id===v.id);if(i<0){L.push(v);c++}else if(v.updatedAt>(L[i].updatedAt||0)){L[i]=v;c++}}
     store.saveLocal();render();toast(c?c+'개를 불러왔어요':'새로 불러올 기록이 없어요')}catch(e){toast('백업 파일을 읽지 못했어요')}};
 if(!window.claude&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 
