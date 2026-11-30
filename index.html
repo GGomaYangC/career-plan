@@ -298,7 +298,7 @@ const store={mode:'',col:null,
     if(this.mode==='cloud')await this.col.doc(id).set(body);else this.saveLocal()},
   async del(id){entries=entries.filter(x=>x.id!==id);render();if(this.mode==='cloud')await this.col.doc(id).delete();else this.saveLocal()},
   saveLocal(){try{localStorage.setItem('learnlog.v1',JSON.stringify(entries))}catch(e){}}};
-function setStatus(){document.querySelector('.bk').hidden=store.mode==='cloud';$('status').textContent=store.mode==='cloud'?'내 계정에 나만 볼 수 있게 저장돼요.':'기록은 이 기기에만 저장돼요. 가끔 백업 파일을 저장해 두세요.'}
+function setStatus(){document.querySelector('.bk').hidden=store.mode==='cloud'||!!window.claude;$('status').textContent=store.mode==='cloud'?'내 계정에 나만 볼 수 있게 저장돼요.':'기록은 이 기기에만 저장돼요. 가끔 백업 파일을 저장해 두세요.'}
 
 /* dates */
 const pad=n=>String(n).padStart(2,'0');
