@@ -747,7 +747,7 @@ $('bar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 
 /* checklists: "- [ ] text" lines in a note become boxes you can tick from the list */
 document.addEventListener('click',ev=>{const c=ev.target.closest('input[data-ck]');if(!c)return;const it=c.closest('.it,#detb');if(!it){ev.preventDefault();return}
-  const e=entries.find(x=>x.id===it.dataset.id);if(!e)return;const k=+c.dataset.ck,ls=String(e.note||'').split('\n');let n=-1,fence=false;
+  const cid=it.dataset.id||it.dataset.pid,e=entries.find(x=>x.id===cid)||plans.find(x=>x.id===cid);if(!e)return;const k=+c.dataset.ck,ls=String(e.note||'').split('\n');let n=-1,fence=false;
   for(let i=0;i<ls.length;i++){if(/^```/.test(ls[i])){fence=!fence;continue}if(fence)continue;const m=/^\s*[-*]\s+\[([ xX])\]\s+/.exec(ls[i]);if(m&&++n===k){ls[i]=ls[i].replace(/\[[ xX]\]/,m[1]===' '?'[x]':'[ ]');break}}
   safe(store.put({...e,note:ls.join('\n'),updatedAt:Date.now()}))});
 
@@ -795,14 +795,20 @@ document.addEventListener('click',ev=>{const sp=ev.target.closest('.spo');if(sp)
 
 /* detail view: the whole entry with its actions */
 let detId=null;const DO=new Sp(0,22,.9);I.pin='<path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/>';
-function drawDet(){if(!detId)return;const e=entries.find(x=>x.id===detId);if(!e){closeDet();return}const d=new Date(e.createdAt),st=e.rv||0,du=dueAt(e),dd=new Date(du);
+function drawDet(){if(!detId)return;const e=entries.find(x=>x.id===detId)||plans.find(x=>x.id===detId);if(!e){closeDet();return}
+  if(e.plan){const t0=addDays(Date.now(),0),dn=Math.round((addDays(e.planAt,0)-t0)/864e5),pd=new Date(e.planAt),when=dn===0?'오늘 학습할 것':dn<0?`${-dn}일 지남`:`${pd.getMonth()+1}월 ${pd.getDate()}일 ${WD[pd.getDay()]}요일 예정`;
+    $('dact').innerHTML=ic('edit',0,'수정')+ic('del',0,'삭제');$('detb').dataset.id=e.id;
+    $('detb').innerHTML=`<div class="meta"><span class="tag">${when}</span>${tagH(e)}${e.grp?`<span>${esc(e.grp)}</span>`:''}</div><h2>${esc(e.title)}</h2>${e.note?`<div class="nt open">${md(e.note)}</div>`:''}${e.anim?`<div class="animbox" data-anim="${esc(e.id)}"></div>`:''}<div class="rbtn" style="margin-top:22px"><button class="btn pri" data-go="1">${dn<=0?'학습 시작':'미리 학습하기'}</button></div><p class="dhint">누르면 이 내용이 채워진 입력 창이 열려요. 배운 내용을 보태서 저장하면 기록이 되고 복습에 들어가요.</p>`;mountAnims();return}
+  const d=new Date(e.createdAt),st=e.rv||0,du=dueAt(e),dd=new Date(du);
   $('dact').innerHTML=ic('star',e.starred,e.starred?'즐겨찾기 해제':'즐겨찾기')+ic('pin',e.pin,e.pin?'고정 해제':'맨 위에 고정')+ic('edit',0,'수정')+ic('del',0,'삭제');$('detb').dataset.id=e.id;
   $('detb').innerHTML=`<div class="meta"><span>${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일</span>${tagH(e)}${e.grp?`<span>${esc(e.grp)}</span>`:''}${e.pin?'<span>고정됨</span>':''}</div><h2>${esc(e.title)}</h2>${e.note?`<div class="nt open">${md(e.note)}</div>`:''}${pics(e)}${e.anim?`<div class="animbox" data-anim="${esc(e.id)}"></div>`:''}${backl(e)}<p class="dhint">${st>=IV.length?'복습 4단계를 모두 마쳤어요.':`복습 ${st}/${IV.length}단계 · 다음 복습은 ${du<=Date.now()?'오늘':(dd.getMonth()+1)+'월 '+dd.getDate()+'일'}이에요.`}${(e.ms||0)>0?` 헷갈린 횟수 ${Number(e.ms)||0}회.`:''}</p>`+(k=>k<0||ORDER.length<2?'':`<div class="dnav"><button class="lnk" data-n="-1"${k>0?'':' disabled'}>← 이전 기록</button><span>${k+1} / ${ORDER.length}</span><button class="lnk" data-n="1"${k<ORDER.length-1?'':' disabled'}>다음 기록 →</button></div>`)(ORDER.indexOf(e.id));hydrate();mountAnims()}
-function openDet(id){if(!entries.some(x=>x.id===id))return;detId=id;const el=$('det');el.hidden=false;el.style.pointerEvents='auto';el.scrollTop=0;drawDet();DO.snap(0);DO.to(1);guard()}
+function openDet(id){if(!entries.some(x=>x.id===id)&&!plans.some(x=>x.id===id))return;detId=id;const el=$('det');el.hidden=false;el.style.pointerEvents='auto';el.scrollTop=0;drawDet();DO.snap(0);DO.to(1);guard()}
 function closeDet(){if(!detId)return;detId=null;$('det').style.pointerEvents='none';DO.to(0,30)}
 drawers.push(t=>{const el=$('det');if(el.hidden)return false;const o=Math.min(1,Math.max(0,DO.get(t)));el.style.opacity=o;$('detp').style.transform=o>.995?'none':`translateY(${((1-o)*14).toFixed(2)}px)`;if(!detId&&o<.01&&!DO.busy)el.hidden=true;return DO.busy});
 $('dback').onclick=closeDet;
-$('dact').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]'),e=entries.find(x=>x.id===detId);if(!b||!e)return;const a=b.dataset.a;
+$('detb').addEventListener('click',ev=>{if(!ev.target.closest('[data-go]'))return;const p=plans.find(x=>x.id===detId);if(p){closeDet();startPlan(p)}});
+$('dact').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]'),e=entries.find(x=>x.id===detId)||plans.find(x=>x.id===detId);if(!b||!e)return;const a=b.dataset.a;
+  if(e.plan){closeDet();if(a==='edit')editPlan(e);else if(a==='del'){safe(store.del(e.id));toast('예정을 삭제했어요','되돌리기',()=>safe(store.put(e)))}return}
   if(a==='star')safe(store.put({...e,starred:!e.starred,updatedAt:Date.now()}));else if(a==='pin')safe(store.put({...e,pin:!e.pin,updatedAt:Date.now()}));
   else if(a==='edit'){closeDet();openCompose(e)}else if(a==='del'){const copy={...e};closeDet();safe(store.del(e.id));toast('휴지통으로 옮겼어요','되돌리기',()=>safe(store.put(copy)))}});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&detId&&$('lb').hidden&&!palOpen&&state!=='compose')closeDet()});
@@ -862,11 +868,11 @@ function startPlan(p){openCompose();fromPlan=p.id;fillFrom(p);$('planb').hidden=
 $('pdel').onclick=()=>{const p=plans.find(x=>x.id===planEdit);if(!p)return;closeCompose();safe(store.del(p.id));toast('예정을 삭제했어요','되돌리기',()=>safe(store.put(p)))};
 function planH(){const t0=addDays(Date.now(),0),ps=[...plans].sort((a,b)=>a.planAt-b.planAt),due=ps.filter(p=>p.planAt<=t0),later=ps.filter(p=>p.planAt>t0);
   const card=p=>{const dd=Math.round((addDays(p.planAt,0)-t0)/864e5),d=new Date(p.planAt),when=dd===0?'오늘':dd<0?`${-dd}일 지남`:dd===1?'내일':`${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일`;
-    return`<article class="it pl${selc(p.id)}" data-pid="${esc(p.id)}" tabindex="0"><div class="ih">${ckH(p.id)}<h3>${esc(p.title)}</h3></div>${p.note?`<div class="nt">${md(p.note)}</div>`:''}<div class="meta"><span class="tag">${when}</span>${tagH(p)}${p.grp?`<span>${esc(p.grp)}</span>`:''}</div><div class="rbtn" style="margin-top:12px"><button class="btn ${dd<=0?'pri':'sec'}" data-ps="${esc(p.id)}">${dd<=0?'학습 시작':'미리 학습하기'}</button></div></article>`};
+    return`<article class="it pl${selc(p.id)}" data-pid="${esc(p.id)}" tabindex="0"><div class="ih">${ckH(p.id)}<h3>${esc(p.title)}</h3></div>${p.note?`<div class="nt">${md(p.note)}</div>`:''}<div class="meta"><span class="tag">${when}</span>${tagH(p)}${p.grp?`<span>${esc(p.grp)}</span>`:''}${p.anim?'<span>애니메이션</span>':''}</div><div class="rbtn" style="margin-top:12px"><button class="btn ${dd<=0?'pri':'sec'}" data-ps="${esc(p.id)}">${dd<=0?'학습 시작':'미리 학습하기'}</button></div></article>`};
   return(due.length?`<div class="day"><div class="dl"><b>오늘 학습할 것</b><span>${due.length}개</span></div><div class="items">${due.map(card).join('')}</div></div>`:'')+(later.length?`<div class="day"><div class="dl"><b>학습 예정</b><span>${later.length}개</span> <button class="lnk" data-pt="1" style="min-height:32px">${planOpen?'접기':'펼치기'}</button></div>${planOpen?`<div class="items">${later.map(card).join('')}</div>`:'<div></div>'}</div>`:'')}
 $('list').addEventListener('click',ev=>{const st=ev.target.closest('[data-ps]'),tg=ev.target.closest('[data-pt]'),c=ev.target.closest('.pl');
   if(tg){planOpen=!planOpen;render();return}if(st){const p=plans.find(x=>x.id===st.dataset.ps);if(p)startPlan(p);return}
-  if(c&&!ev.target.closest('input,a,img,button,.spo')){const p=plans.find(x=>x.id===c.dataset.pid);if(p)editPlan(p)}});
+  if(c&&!ev.target.closest('input,a,img,button,.spo')){const p=plans.find(x=>x.id===c.dataset.pid);if(p)openDet(p.id)}});
 
 /* sync between devices through one file in the owner's private GitHub repository */
 const SY={get repo(){return lsGet('learnlog.sy.repo')||''},get tok(){return lsGet('learnlog.sy.tok')||''},on(){return !!(this.repo&&this.tok)&&store.mode==='local'&&!window.claude}};
