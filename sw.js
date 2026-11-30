@@ -1,4 +1,4 @@
-const C='baeun-v10',SHELL=['./','index.html','manifest.webmanifest','appicon2-192.png','appicon2-512.png','appicon2-180.png'];
+const C='baeun-v11',SHELL=['./','index.html','manifest.webmanifest','appicon2-192.png','appicon2-512.png','appicon2-180.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET')return;

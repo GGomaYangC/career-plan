@@ -7,8 +7,8 @@
  "scope": "./",
  "display": "standalone",
  "orientation": "portrait",
- "background_color": "#ebe9e5",
- "theme_color": "#ebe9e5",
+ "background_color": "#151412",
+ "theme_color": "#151412",
  "icons": [
   {
    "src": "appicon2-192.png",
