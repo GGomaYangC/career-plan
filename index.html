@@ -19,7 +19,7 @@
    COLOUR and TYPE: warm-gray paper, black and white only; Geist with Noto Sans KR for Hangul
    LAYOUT: name + title, liquid tabs, hanging-date list in one column, floating shape, ⌘K palette */
 :root{color-scheme:light dark;
---bg:light-dark(#ebe9e5,#151412);--ink:light-dark(#111110,#f1efeb);--mute:light-dark(#6d6a64,#9d998f);
+--bg:light-dark(#ebe9e5,#151412);--ink:light-dark(#111110,#f1efeb);--mute:light-dark(#5c5a55,#9d998f);
 --card:light-dark(#ffffff,#1f1e1b);--line:light-dark(#e2dfda,#2f2d29);--solid:light-dark(#111110,#f1efeb);
 --on:light-dark(#ffffff,#111110);--soft:light-dark(#f3f2ef,#282723);--sh:light-dark(rgba(20,18,14,.16),rgba(0,0,0,.5))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -266,6 +266,11 @@ html{-webkit-text-size-adjust:100%}body{overscroll-behavior-y:none}
 .it .meta .tag:not(.g){flex:none}.it.pl .meta .tag.g{display:none}
 .rbtn.stk{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));background:var(--card);padding:10px 0;margin-top:6px;z-index:2;box-shadow:0 -1px 0 var(--line)}
 .r .pt{font-size:11px;font-weight:600;color:var(--mute);box-shadow:inset 0 0 0 1px var(--line);border-radius:999px;padding:1px 7px;margin-right:6px;vertical-align:1px}
+
+/* keyboard and large-screen pass after review */
+.it:focus-visible{outline-offset:-2px}
+@media(hover:hover){.it:hover{background:color-mix(in srgb,var(--ink) 3%,var(--card))}#sbtn:hover,#bar button:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}}
+@media(min-width:900px){.tb{flex-wrap:wrap;overflow:visible;padding-right:0;-webkit-mask-image:none;mask-image:none}.chips,.gch{flex-wrap:wrap;overflow:visible}}
 </style>
 </head>
 <body>
@@ -523,7 +528,8 @@ function render(){TM=null;BL=null;
 
 /* list actions */
 $('list').addEventListener('click',ev=>{if(trashV||ev.target.closest('input,a,img,button,.spo'))return;const it=ev.target.closest('.it');if(it)openDet(it.dataset.id)});
-$('list').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.classList.contains('it')&&!trashV&&!selOn)openDet(ev.target.dataset.id)});
+$('list').addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target.classList.contains('it')&&!trashV){ev.preventDefault();ev.target.click()}});
+document.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target.classList&&ev.target.classList.contains('spo')){ev.preventDefault();ev.stopPropagation();ev.target.classList.toggle('on')}},true);
 async function safe(p){try{await p}catch(e){toast(e&&e.code==='quota_exceeded'?'저장 공간이 가득 찼어요':'저장하지 못했어요. 다시 시도해 주세요')}}
 $('chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){tagF=c.dataset.t;render()}});
 
@@ -632,7 +638,7 @@ function hl(s,q){if(!q)return esc(s);const i=s.toLowerCase().indexOf(q);return i
 function renderRes(){const q=$('q').value.trim().toLowerCase().replace(/^#/,'');
   const menu=palMode==='menu',wide=innerWidth>600,nav=[{l:'새로 배운 것 기록',s:'N',f:()=>openCompose()},{l:'복습 시작',s:'',f:()=>setView('review')},{l:'통계 보기',s:'',f:()=>setView('stats')},{l:'기록 보기',s:'',f:()=>setView('log')}],
     local=store.mode==='local'&&!window.claude,fi=FZS.indexOf(FZ),tools=[...(local?[{l:'휴지통'+(trash.length?' ('+trash.length+'개)':''),s:'',f:()=>{trashV=true;setView('log');render();scrollTo({top:0})}}]:[]),{l:'글자 크기: '+FZN[fi]+' (누르면 '+FZN[(fi+1)%3]+')',s:'',f:nextFz,keep:1},{l:'Claude에서 받은 글 넣기',s:'',f:()=>openBulk('')},...(local?[{l:'기기 간 동기화'+(SY.on()?' (켜짐)':''),s:'',f:openSyn},...(SY.on()?[{l:'지금 맞추기',s:'',f:()=>{sync().then(()=>toast(lsGet('learnlog.sy.err')?syErr(lsGet('learnlog.sy.err')):'다른 기기와 맞췄어요'))}}]:[])]:[]),{l:'아무 기록이나 다시 보기',s:'',f:()=>{if(entries.length)jump(entries[Math.floor(Math.random()*entries.length)].id)}},...(local?[{l:'백업 파일 저장',s:'',f:()=>$('bk').click()},{l:'백업 불러오기',s:'',f:()=>$('rf').click()},{l:'마크다운으로 내보내기',s:'',f:()=>$('mdx').click()}]:[])],
-    cmds=(menu?tools:wide?[...nav,...tools]:q?tools:[]).filter(c=>!q||c.l.includes(q));
+    cmds=(menu?tools:wide?[...nav,...tools]:q?tools:[]).filter(c=>!q||c.l.toLowerCase().includes(q));
   const es=menu?[]:[...entries,...(q?plans:[])].filter(e=>!q||[e.title,e.note,e.tag,e.grp].some(v=>(v||'').toLowerCase().includes(q))).sort((a,b)=>b.createdAt-a.createdAt).slice(0,q?20:6);
   items=[...es.map(e=>({e,f:()=>openDet(e.id)})),...cmds];sel=Math.min(sel,Math.max(0,items.length-1));const grp3=l=>/백업|내보내기/.test(l)?3:/Claude|동기화|맞추기/.test(l)?2:1;let i=0,h='';
   if(es.length)h+=`<div class="rg">${q?'검색 결과':'최근 기록'}</div>`+es.map(e=>{const d=new Date(e.createdAt);return`<button class="r e${i===sel?' on':''}" data-i="${i++}"><span class="rt">${e.plan?'<span class="pt">예정</span>':''}${hl(e.title,q)}${xc(e,q)}</span><span class="rs">${tagsOf(e).length?esc(tagsOf(e).map(t=>'#'+t).join(' '))+' · ':''}${d.getMonth()+1}/${d.getDate()}</span></button>`}).join('');
@@ -893,7 +899,7 @@ function parseBulk(txt){const out=[];let t=String(txt).replace(/\r/g,'').trim();
     if(title){let anim='';const body=ls.join('\n').replace(/(^|\n)```anim[^\n]*\n([\s\S]*?)\n```(?=\n|$)/,(m,a,c)=>{anim=c.slice(0,60000);return a});out.push({title,tag:normTags(tag),grp,note:body.trim().slice(0,4000),...(anim?{anim}:{}),...(at?{plan:true,planAt:at}:{})})}}
   return out.slice(0,50)}
 function bulkSum(){const a=parseBulk($('bta').value);$('bsum').textContent=a.length?`${a.every(x=>x.plan)?'학습 예정':'기록'} ${a.length}개로 들어가요: ${a.slice(0,4).map(x=>x.title).join(', ')}${a.length>4?' 외 '+(a.length-4)+'개':''}`:'';$('badd').textContent=a.length>1?a.length+'개 추가':'추가';$('badd').disabled=!a.length}
-function openBulk(txt){$('bta').value=String(txt||'').slice(0,200000);$('bulk').hidden=false;bulkSum();guard()}
+function openBulk(txt){$('bta').value=String(txt||'').slice(0,200000);$('bulk').hidden=false;bulkSum();guard();if(!TOUCH)$('bta').focus()}
 function closeBulk(){$('bulk').hidden=true}
 $('bta').addEventListener('input',bulkSum);$('bulkx').onclick=closeBulk;$('bclose').onclick=closeBulk;
 $('badd').onclick=async()=>{const a=parseBulk($('bta').value);if(!a.length)return;closeBulk();const now=Date.now();
@@ -956,7 +962,7 @@ async function sync(){if(!SY.on())return;if(syncing){syncAgain=true;return}synci
 const syErr=c=>({auth:'동기화 키가 만료됐거나 권한이 없어요',repo:'동기화 저장소를 찾지 못했어요',net:'인터넷에 연결되면 다시 맞출게요',bad:'저장소의 기록 파일을 읽지 못했어요'}[c]||'지금은 맞추지 못했어요');
 function syText(){const e=lsGet('learnlog.sy.err'),t=Number(lsGet('learnlog.sy.at')),m=t?Math.floor((Date.now()-t)/6e4):-1,ago=m<0?'':m<1?'방금':m<60?m+'분 전':m<1440?Math.floor(m/60)+'시간 전':Math.floor(m/1440)+'일 전';
   return'기록을 내 GitHub 비공개 저장소와 맞추고 있어요. '+(e?syErr(e)+'.'+(ago?` 마지막으로 맞춘 때: ${ago}.`:''):ago?`마지막으로 맞춘 때: ${ago}.`:'')}
-function openSyn(){$('syr').value=SY.repo;$('syk').value=SY.tok;$('sym').textContent=SY.on()?(lsGet('learnlog.sy.err')?syErr(lsGet('learnlog.sy.err'))+'.':'연결돼 있어요.'):'';$('syn').hidden=false;guard()}
+function openSyn(){$('syr').value=SY.repo;$('syk').value=SY.tok;$('sym').textContent=SY.on()?(lsGet('learnlog.sy.err')?syErr(lsGet('learnlog.sy.err'))+'.':'연결돼 있어요.'):'';$('syoff').hidden=!SY.on();$('syn').hidden=false;guard();if(!TOUCH)$('syr').focus()}
 function closeSyn(){$('syn').hidden=true}
 $('synx').onclick=closeSyn;$('syclose').onclick=closeSyn;
 $('syoff').onclick=()=>{for(const k of ['repo','tok','at','err'])lsSet('learnlog.sy.'+k,null);$('syk').value='';$('sym').textContent='연결을 해제했어요. 이 기기에서 키를 지웠고, 기록은 이 기기에 그대로 있어요.';setStatus()};
@@ -976,7 +982,7 @@ function frameFor(code){const f=document.createElement('iframe');f.setAttribute(
 function mountAnims(){for(const h of document.querySelectorAll('.animbox[data-anim]:not([data-on])')){const e=[...entries,...plans].find(x=>x.id===h.dataset.anim);if(!e||!e.anim)continue;h.dataset.on='1';h.appendChild(frameFor(e.anim))}}
 addEventListener('message',ev=>{const h=ev.data&&ev.data.imprintH;if(typeof h!=='number'||!isFinite(h))return;for(const f of document.querySelectorAll('.animbox iframe'))if(f.contentWindow===ev.source)f.style.height=Math.max(120,Math.min(900,h))+'px'});
 function animPv(){const c=$('ata').value.trim(),box=$('apv');box.innerHTML='';if(c)box.appendChild(frameFor(c.slice(0,60000)))}
-function openAnm(){$('ata').value=animV;$('anm').hidden=false;animPv()}
+function openAnm(){$('ata').value=animV;$('anm').hidden=false;animPv();if(!TOUCH)$('ata').focus()}
 function closeAnm(){$('anm').hidden=true;$('apv').innerHTML=''}
 $('animb').onclick=openAnm;$('anmx').onclick=closeAnm;$('aclose').onclick=closeAnm;
 $('ata').addEventListener('input',()=>{clearTimeout(animT);animT=setTimeout(animPv,350)});
@@ -999,7 +1005,7 @@ async function selAct(a,grp){const es=entries.filter(e=>picked.has(e.id)),ps=pla
     else if(a==='del'){const copies=[...es,...ps].map(x=>({...x}));for(const x of copies)await store.del(x.id);toast(copies.length+'개를 지웠어요','되돌리기',async()=>{for(const x of copies)await store.put(x)},5000)}}
   catch(e){toast('처리하지 못했어요. 다시 시도해 주세요')}}
 $('selbar').addEventListener('click',ev=>{const b=ev.target.closest('[data-s]');if(!b||b.disabled)return;if(b.dataset.s==='grp')openGset();else selAct(b.dataset.s)});
-function openGset(){$('gsi').value='';$('gsc').innerHTML=grpCounts().slice(0,6).map(([g])=>`<button type="button" class="chip" data-g="${esc(g)}">${esc(g)}</button>`).join('');$('gset').hidden=false}
+function openGset(){$('gsi').value='';$('gsc').innerHTML=grpCounts().slice(0,6).map(([g])=>`<button type="button" class="chip" data-g="${esc(g)}">${esc(g)}</button>`).join('');$('gset').hidden=false;if(!TOUCH)$('gsi').focus()}
 function closeGset(){$('gset').hidden=true}
 $('gsetx').onclick=closeGset;$('gsclose').onclick=closeGset;$('gsc').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)$('gsi').value=c.dataset.g});
 $('gsok').onclick=()=>{const g=$('gsi').value.trim().slice(0,30);closeGset();selAct('grp',g)};
