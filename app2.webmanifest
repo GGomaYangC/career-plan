@@ -3,7 +3,7 @@
  "short_name": "Imprint",
  "description": "오늘 배운 것을 기록하고 복습하는 앱",
  "lang": "ko",
- "start_url": "./",
+ "start_url": "./?app=2",
  "scope": "./",
  "display": "standalone",
  "orientation": "portrait",
@@ -26,5 +26,6 @@
    "type": "image/png",
    "purpose": "maskable"
   }
- ]
+ ],
+ "id": "imprint-2"
 }
