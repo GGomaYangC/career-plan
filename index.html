@@ -117,6 +117,8 @@ h2 span{font-weight:400;color:var(--mute);font-size:14px;margin-left:6px}
 .heatm span{overflow:visible}
 #heatinfo{margin:10px 0 0;font-size:13px;color:var(--mute)}
 #fd{border:0;background:none;font-size:16px;color:var(--mute);text-align:right;min-height:32px;padding:0;outline-offset:2px}
+.tb{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px 0 2px}.tb::-webkit-scrollbar{display:none}.tb .chip{flex:none;min-height:36px;font-size:13px;padding:0 12px}.tb .chip[aria-pressed=true]{background:var(--solid);color:var(--on);box-shadow:none}
+#pv{min-height:130px;max-height:42vh;overflow-y:auto;margin:0;padding:12px 0}
 .fh button{font-size:13px;text-decoration:underline;text-underline-offset:3px;min-height:32px}
 .chips .chip,.gch .chip{max-width:220px;overflow:hidden;text-overflow:ellipsis}
 .rx{display:block;font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -275,10 +277,14 @@ html{-webkit-text-size-adjust:100%}body{overscroll-behavior-y:none}
     <form id="form" autocomplete="off">
       <div class="fh"><span id="fhl">새로 배운 것</span><button type="button" id="clr" hidden>임시 저장 지우기</button><input type="date" id="fd" aria-label="기록 날짜"></div>
       <input id="ft" maxlength="120" placeholder="무엇을 배웠나요?" aria-label="제목">
-      <textarea id="fn" rows="5" maxlength="4000" placeholder="핵심 내용, 헷갈렸던 점… 마크다운과 ``` 코드 블록을 쓸 수 있고, [[ 를 치면 다른 기록을 연결해요" aria-label="내용"></textarea>
+      <div class="tb" id="tb" role="toolbar" aria-label="서식">
+        <button type="button" class="chip" id="pvb" aria-pressed="false">미리보기</button><button type="button" class="chip" data-t="b"><b>굵게</b></button><button type="button" class="chip" data-t="h">제목</button><button type="button" class="chip" data-t="ul">목록</button><button type="button" class="chip" data-t="ck">체크</button><button type="button" class="chip" data-t="code">코드</button><button type="button" class="chip" data-t="table">표</button><button type="button" class="chip" data-t="quote">인용</button><button type="button" class="chip" id="addq">문제</button><button type="button" class="chip" data-t="link">기록 연결</button><button type="button" class="chip" id="addpic">사진 추가</button><button type="button" class="chip" id="tpl">틀 넣기</button><button type="button" class="chip" id="pinb" aria-pressed="false">맨 위에 고정</button>
+      </div>
+      <textarea id="fn" rows="5" maxlength="4000" placeholder="핵심 내용, 헷갈렸던 점… 위 버튼을 누르면 코드, 표, 체크 목록이 자동으로 들어가요" aria-label="내용"></textarea>
+      <div class="nt open" id="pv" hidden></div>
       <div class="wsug" id="wsug"></div><div class="pics" id="pics"></div>
       <div class="trow"><input id="fg" maxlength="60" placeholder="분야 (쉼표로 여러 개)" aria-label="분야"><span id="tsug" style="display:contents"></span></div>
-      <div class="trow"><input id="fgr" maxlength="30" placeholder="묶음 (예: 2026-2학기)" aria-label="묶음" style="flex:1 1 140px;border:0;background:var(--soft);border-radius:10px;padding:8px 12px;font-size:16px;outline:none"><span id="gsug" style="display:contents"></span><button type="button" class="lnk" id="pinb" aria-pressed="false">맨 위에 고정</button><button type="button" class="lnk" id="tpl">틀 넣기</button><button type="button" class="lnk" id="addq">문제 추가</button><button type="button" class="lnk" id="addpic">사진 추가</button><input type="file" id="pf" accept="image/*" multiple hidden></div>
+      <div class="trow"><input id="fgr" maxlength="30" placeholder="묶음 (예: 2026-2학기)" aria-label="묶음" style="flex:1 1 140px;border:0;background:var(--soft);border-radius:10px;padding:8px 12px;font-size:16px;outline:none"><span id="gsug" style="display:contents"></span><input type="file" id="pf" accept="image/*" multiple hidden></div>
       <div class="ff"><small id="hint">⌘↵ 저장 · esc 닫기</small><div><button type="button" class="btn" id="cancel">취소</button> <button type="submit" class="btn pri">저장</button></div></div>
     </form>
   </div>
@@ -501,13 +507,13 @@ $('tsug').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){c
 function openCompose(e){clearTimeout(toastT);editId=e?e.id:null;$('fhl').textContent=e?'수정하기':'새로 배운 것';
   const d=new Date(e?e.createdAt:Date.now());$('fd').value=dkey(+d);$('fd').max=dkey(Date.now());
   $('ft').value=e?e.title:'';$('fn').value=e?e.note||'':'';$('fg').value=e?e.tag||'':'';$('clr').hidden=true;$('fgr').value=e?e.grp||'':(grpF||lsGet('learnlog.grp')||'');pend=[];keep=e&&e.imgs?[...e.imgs]:[];setPin(!!(e&&e.pin));wsLast='';$('wsug').innerHTML='';$('addpic').hidden=store.mode==='cloud';gSug();drawPics();
-  if(!e){const d=draft();if(d&&(d.t||d.n)){$('ft').value=String(d.t||'').slice(0,120);$('fn').value=String(d.n||'').slice(0,4000);$('fg').value=String(d.g||'').slice(0,30);$('fhl').textContent='임시 저장된 내용';$('clr').hidden=false}}$('ft').removeAttribute('aria-invalid');$('ft').placeholder='무엇을 배웠나요?';grow();tagSug();
+  if(!e){const d=draft();if(d&&(d.t||d.n)){$('ft').value=String(d.t||'').slice(0,120);$('fn').value=String(d.n||'').slice(0,4000);$('fg').value=String(d.g||'').slice(0,30);$('fhl').textContent='임시 저장된 내용';$('clr').hidden=false}}setPv(false);$('ft').removeAttribute('aria-invalid');$('ft').placeholder='무엇을 배웠나요?';grow();tagSug();
   guard();go('compose');$('ft').focus({preventScroll:true})}
 function closeCompose(){$('fn').style.height='';go('idle');$('newbtn').focus({preventScroll:true})}
 $('newbtn').addEventListener('click',()=>openCompose());
 $('cancel').addEventListener('click',closeCompose);
 $('form').addEventListener('submit',e=>{e.preventDefault();save()});
-async function save(){const title=$('ft').value.trim();if(!title){$('ft').setAttribute('aria-invalid','true');$('ft').placeholder='제목을 먼저 적어 주세요';$('ft').focus();return}
+async function save(){setPv(false);const title=$('ft').value.trim();if(!title){$('ft').setAttribute('aria-invalid','true');$('ft').placeholder='제목을 먼저 적어 주세요';$('ft').focus();return}
   const old=editId&&entries.find(x=>x.id===editId);
   const e={...(old||{}),id:old?old.id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),title,note:$('fn').value.trim(),tag:[...new Set($('fg').value.split(/[,，]/).map(t=>t.trim().replace(/^#/,'')).filter(Boolean))].slice(0,5).join(', '),grp:$('fgr').value.trim(),pin:pinV,imgs:[...keep,...pend.map(p=>p.k)],
     starred:old?!!old.starred:false,createdAt:pickDate(old?old.createdAt:Date.now()),updatedAt:Date.now()};
@@ -659,8 +665,8 @@ $('rcbtn').onclick=async()=>{const from=addDays(Date.now(),-6),src=entries.filte
 /* date, template and question helpers in the editor */
 function pickDate(base){const v=$('fd').value;if(!/^\d{4}-\d\d-\d\d$/.test(v)||v===dkey(base)||v>dkey(Date.now()))return base;const b=new Date(base),[y,m,d]=v.split('-').map(Number);return +new Date(y,m-1,d,b.getHours(),b.getMinutes(),b.getSeconds())}
 function ins(t,back=0){const ta=$('fn');ta.value=(ta.value&&!ta.value.endsWith('\n')?ta.value+'\n':ta.value)+t;const p=ta.value.length-back;ta.focus({preventScroll:true});ta.setSelectionRange(p,p);ta.dispatchEvent(new Event('input',{bubbles:true}))}
-$('tpl').onclick=()=>ins('## 핵심\n\n## 예시\n\n## 헷갈린 점\n',19);
-$('addq').onclick=()=>ins('Q: \nA: \n',5);
+$('tpl').onclick=()=>(setPv(false),ins)('## 핵심\n\n## 예시\n\n## 헷갈린 점\n',19);
+$('addq').onclick=()=>{setPv(false);ins('Q: \nA: \n',5)};
 
 /* self-made flashcards: "Q: ..." followed by "A: ..." inside a note */
 let fc=null;
@@ -698,7 +704,7 @@ async function launch(){let q;try{q=new URLSearchParams(location.search)}catch(x
     $('ft').value=String(j.title||'').slice(0,120);$('fn').value=[j.text,j.url].filter(Boolean).join('\n').slice(0,4000);$('form').dispatchEvent(new Event('input',{bubbles:true}));$('clr').hidden=true;$('fhl').textContent='공유로 받은 내용'}catch(x){}}}
 
 /* pin, text size, monthly summary and review stats */
-let pinV=false;function setPin(v){pinV=v;$('pinb').textContent=v?'고정됨 ✓':'맨 위에 고정';$('pinb').setAttribute('aria-pressed',v)}
+let pinV=false;function setPin(v){pinV=v;$('pinb').textContent=v?'고정됨':'맨 위에 고정';$('pinb').setAttribute('aria-pressed',v)}
 $('pinb').onclick=()=>setPin(!pinV);
 const FZS=[1,1.15,.9],FZN=['보통','크게','작게'];let FZ=FZS.includes(+lsGet('learnlog.fz'))?+lsGet('learnlog.fz'):1;
 function applyFz(){document.documentElement.style.setProperty('--fz',FZ)}
@@ -760,6 +766,20 @@ addEventListener('keydown',e=>{if(detId&&$('lb').hidden&&!palOpen&&state!=='comp
 function remind(){if(store.mode!=='local'||window.claude||entries.length<5||state!=='idle'||detId||palOpen||lsGet('learnlog.bkn')===dkey(Date.now()))return;
   const last=Number(lsGet('learnlog.bk')),n=Math.floor((Date.now()-(last||Math.min(...entries.map(e=>e.createdAt))))/864e5);if(n<14)return;lsSet('learnlog.bkn',dkey(Date.now()));
   toast(last?`마지막 백업이 ${n}일 전이에요`:'아직 백업한 적이 없어요','지금 백업',()=>$('bk').click(),7000)}
+
+/* formatting toolbar: each button writes the markdown for you, around the selection when there is one */
+function ed(fn){const ta=$('fn'),r=fn(ta.value,ta.selectionStart,ta.selectionEnd);ta.value=r[0].slice(0,4000);ta.focus({preventScroll:true});ta.setSelectionRange(r[1],r[2]==null?r[1]:r[2]);ta.dispatchEvent(new Event('input',{bubbles:true}))}
+const wrapSel=(a,b)=>ed((v,s,e)=>[v.slice(0,s)+a+v.slice(s,e)+b+v.slice(e),s+a.length,e+a.length]);
+const linePre=p=>ed((v,s,e)=>{const ls=v.lastIndexOf('\n',s-1)+1;let le=v.indexOf('\n',Math.max(e,ls));if(le<0)le=v.length;const blk=v.slice(ls,le).split('\n'),all=blk.every(l=>l.startsWith(p)),out=blk.map(l=>all?l.slice(p.length):l.startsWith(p)?l:p+l).join('\n');return[v.slice(0,ls)+out+v.slice(le),ls+out.length]});
+const blockAt=(t,back)=>ed((v,s,e)=>{const pre=v.slice(0,s),head=pre+(pre&&!pre.endsWith('\n')?'\n':'')+t;return[head+v.slice(e),head.length-back]});
+function setPv(on){const b=$('pvb');if((b.getAttribute('aria-pressed')==='true')===on)return;b.setAttribute('aria-pressed',on);b.textContent=on?'편집으로':'미리보기';$('fn').hidden=on;$('pv').hidden=!on;if(on)$('pv').innerHTML=$('fn').value.trim()?md($('fn').value):'<p style="color:var(--mute)">아직 적은 내용이 없어요.</p>';vvFit()}
+$('pvb').onclick=()=>setPv($('pvb').getAttribute('aria-pressed')!=='true');
+$('tb').addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()});
+$('tb').addEventListener('click',ev=>{const b=ev.target.closest('[data-t]');if(!b)return;setPv(false);const t=b.dataset.t,ta=$('fn');
+  if(t==='b')wrapSel('**','**');else if(t==='h')linePre('## ');else if(t==='ul')linePre('- ');else if(t==='ck')linePre('- [ ] ');else if(t==='quote')linePre('> ');
+  else if(t==='code'){if(ta.selectionStart!==ta.selectionEnd)ed((v,s,e)=>{const a=(s&&v[s-1]!=='\n'?'\n':'')+'```\n',z='\n```'+(v[e]==='\n'||e===v.length?'':'\n');return[v.slice(0,s)+a+v.slice(s,e)+z+v.slice(e),s+a.length,e+a.length]});else blockAt('```\n\n```\n',5)}
+  else if(t==='table')blockAt('| 항목 | 내용 |\n|---|---|\n|  |  |\n',6);
+  else if(t==='link'){ed((v,s,e)=>[v.slice(0,s)+'[['+v.slice(e),s+2]);drawW()}});
 
 /* backup: this app keeps data on the device only */
 $('rs').onclick=()=>$('rf').click();
