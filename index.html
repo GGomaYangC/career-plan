@@ -6,9 +6,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ebe9e5" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#151412" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="배운 것">
+<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="켜켜">
 <link rel="apple-touch-icon" href="appicon2-180.png"><link rel="icon" href="appicon2-192.png">
-<title>배운 것</title>
+<title>켜켜</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -190,7 +190,7 @@ html{-webkit-text-size-adjust:100%}body{overscroll-behavior-y:none}
   <header class="top">
     <div>
       
-      <h1>배운 것들</h1>
+      <h1>켜켜</h1>
       <p class="sub" id="sub">불러오는 중…</p>
     </div>
     <button class="ghost" id="kbtn" aria-label="검색"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><span>검색</span><kbd id="kk">⌘K</kbd></button>
@@ -358,7 +358,7 @@ const ic=(a,on,label)=>`<button class="ic${on?' on':''}" data-a="${a}" aria-labe
 function render(){TM=null;BL=null;
   const n=entries.length,st=streak();
   const dn=dueList().length,rbt=dn?String(dn):'';
-  $('sub').textContent=n?[`${n}개 기록`,st?st+'일 연속 기록 중':'',dn?`오늘 복습 ${dn}개`:''].filter(Boolean).join(' · '):'오늘 배운 것을 하나씩 쌓아가는 곳';
+  $('sub').textContent=n?[`${n}개 기록`,st?st+'일 연속 기록 중':'',dn?`오늘 복습 ${dn}개`:''].filter(Boolean).join(' · '):'배운 것을 켜켜이 쌓는 곳';
   if($('rb').textContent!==rbt){$('rb').textContent=rbt;moveInd(true)}
   const gs=grpCounts();if(grpF&&!gs.some(g=>g[0]===grpF))grpF='';const base=grpF?entries.filter(e=>e.grp===grpF):entries;
   $('gchips').innerHTML=gs.length?`<button class="chip${grpF?'':' on'}" data-g="">모든 묶음</button>`+gs.map(([g,c])=>`<button class="chip${g===grpF?' on':''}" data-g="${esc(g)}">${esc(g)}<small>${c}</small></button>`).join(''):'';
@@ -518,9 +518,9 @@ function renderHeat(){const cnt=new Map();for(const e of entries){const k=dkey(e
   $('heatm').innerHTML=m;$('heat').innerHTML=h}
 $('heat').addEventListener('click',e=>{const c=e.target.closest('i[data-d]');if(!c)return;for(const x of $('heat').querySelectorAll('.sel'))x.classList.remove('sel');c.classList.add('sel');$('heatinfo').textContent=c.dataset.d});
 function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
-$('mdx').onclick=()=>{if(!entries.length){toast('내보낼 기록이 없어요');return}let o='# 배운 것\n',day='';
+$('mdx').onclick=()=>{if(!entries.length){toast('내보낼 기록이 없어요');return}let o='# 켜켜\n',day='';
   for(const e of [...entries].sort((a,b)=>b.createdAt-a.createdAt)){const k=dkey(e.createdAt);if(k!==day){day=k;o+='\n## '+k+'\n'}o+='\n### '+e.title+'\n'+(e.tag?'\n#'+e.tag+'\n':'')+(e.note?'\n'+e.note+'\n':'')}
-  dl('배운것-'+dkey(Date.now())+'.md',o,'text/markdown');toast('마크다운 파일로 내보냈어요')};
+  dl('켜켜-'+dkey(Date.now())+'.md',o,'text/markdown');toast('마크다운 파일로 내보냈어요')};
 
 /* small helpers */
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(x){return null}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(x){}};
@@ -566,7 +566,7 @@ const blobToData=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()
 function dataToBlob(d){const m=/^data:(image\/(?:jpeg|png|webp|gif));base64,([A-Za-z0-9+/=]+)$/.exec(d);if(!m)return null;const s=atob(m[2]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new Blob([u],{type:m[1]})}
 async function takeImgs(x,v){if(!Array.isArray(x.imgs)||!Array.isArray(x._img))return;for(let i=0;i<Math.min(3,x.imgs.length);i++){const k=String(x.imgs[i]),b=typeof x._img[i]==='string'?dataToBlob(x._img[i]):null;if(b&&/^[\w-]{1,40}$/.test(k)){try{await idbPut(k,b);v.imgs.push(k)}catch(e){}}}}
 $('bk').onclick=async()=>{const out=[];for(const e of entries){const o={...e};if(e.imgs&&e.imgs.length){o._img=[];for(const k of e.imgs){const b=await idbGet(k);o._img.push(b?await blobToData(b):'')}}out.push(o)}
-  dl('배운것-백업-'+dkey(Date.now())+'.json',JSON.stringify(out),'application/json')};
+  dl('켜켜-백업-'+dkey(Date.now())+'.json',JSON.stringify(out),'application/json')};
 setTimeout(async()=>{if(store.mode!=='local'||!entries.length)return;const used=new Set(entries.flatMap(e=>e.imgs||[]));for(const k of await idbKeys())if(!used.has(k))idbDel(k)},8000);
 
 /* Claude: inside Claude the page asks Claude directly; as an installed app it uses the owner's API key */
