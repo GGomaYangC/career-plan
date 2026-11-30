@@ -22,7 +22,7 @@
 --card:light-dark(#ffffff,#1f1e1b);--line:light-dark(#e2dfda,#2f2d29);--solid:light-dark(#111110,#f1efeb);
 --on:light-dark(#ffffff,#111110);--soft:light-dark(#f3f2ef,#282723);--sh:light-dark(rgba(20,18,14,.16),rgba(0,0,0,.5))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,"Noto Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -123,16 +123,11 @@ h2 span{font-weight:400;color:var(--mute);font-size:14px;margin-left:6px}
 .wsug{display:flex;gap:6px;flex-wrap:wrap;padding-bottom:8px}.wsug:empty{display:none}.wsug .chip{min-height:34px;font-size:13px}
 .lnk{font-size:14px;text-decoration:underline;text-underline-offset:3px;color:var(--mute);min-height:40px;white-space:nowrap}
 #lb{position:fixed;inset:0;z-index:40;background:rgba(10,10,9,.92);display:grid;place-items:center;cursor:zoom-out}#lb[hidden]{display:none}#lb img{max-width:96vw;max-height:92vh;border-radius:8px}
-#set{position:fixed;inset:0;z-index:35}#set[hidden]{display:none}
-#setp{position:absolute;left:50%;top:min(10vh,80px);width:min(520px,calc(100vw - 24px));transform:translateX(-50%);background:var(--card);border-radius:20px;box-shadow:0 0 0 1px var(--line),0 24px 60px -12px var(--sh);padding:22px;max-height:calc(var(--vvh,100vh) - 32px);overflow-y:auto}
-#setp h2{font-size:20px;margin:0 0 8px}#setp p{margin:0 0 12px;font-size:14px;color:var(--mute)}
-#setp label{display:block;font-size:13px;color:var(--mute);margin:12px 0 6px}
-#setp input,#setp select{width:100%;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--soft);padding:0 12px;font-size:16px}
 .aibar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.aibar:has(#qzbtn[hidden]){display:none}
 .qz .ch{display:block;width:100%;text-align:left;padding:14px 16px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--line);margin-top:8px;min-height:52px;overflow-wrap:anywhere}
 .qz .ch.ok{background:var(--solid);color:var(--on);box-shadow:none}.qz .ch.no{text-decoration:line-through;color:var(--mute)}.qz .ch:disabled{cursor:default}
 .recap.nt{max-height:none;margin-top:14px}.btn:disabled{opacity:.6;cursor:default}
-@media(max-width:600px){#setp{top:12px}}
+
 .wrap{padding-top:calc(clamp(28px,5vw,64px) + env(safe-area-inset-top));padding-left:max(5vw,16px,env(safe-area-inset-left));padding-right:max(5vw,16px,env(safe-area-inset-right))}
 .bk{margin:4px 0 0;font-size:13px;color:var(--mute)}.bk button{min-height:44px;text-decoration:underline;text-underline-offset:3px}
 html{-webkit-text-size-adjust:100%}body{overscroll-behavior-y:none}
@@ -207,12 +202,12 @@ html{-webkit-text-size-adjust:100%}body{overscroll-behavior-y:none}
     <div id="list"></div>
   </section>
 
-  <section id="v-review" hidden><div class="aibar"><button class="btn sec" id="qzbtn">AI 퀴즈 풀기</button></div><div id="quiz" class="qz"></div><div id="rev"></div></section>
+  <section id="v-review" hidden><div class="aibar" id="aib" hidden><button class="btn sec" id="qzbtn">AI 퀴즈 풀기</button></div><div id="quiz" class="qz"></div><div id="rev"></div></section>
 
   <section id="v-stats" hidden>
     <div class="kpis"><div><b id="k1">0</b><span>전체 기록</span></div><div><b id="k2">0</b><span>이번 주</span></div><div><b id="k3">0</b><span>연속 기록일</span></div><div><b id="k4">0</b><span>분야</span></div></div>
-    <h2>주간 회고<span>최근 7일</span></h2>
-    <div class="panelc"><button class="btn sec" id="rcbtn">AI로 회고 만들기</button><div class="nt recap" id="recap"></div></div>
+    <div id="aiw" hidden><h2>주간 회고<span>최근 7일</span></h2>
+    <div class="panelc"><button class="btn sec" id="rcbtn">AI로 회고 만들기</button><div class="nt recap" id="recap"></div></div></div>
     <h2>주별 기록<span>최근 12주</span></h2>
     <div class="panelc"><div class="fig" id="fig"><svg id="svg"></svg><div class="tip" id="tip"></div></div></div>
     <h2>기록 달력<span>최근 20주</span></h2>
@@ -222,7 +217,7 @@ html{-webkit-text-size-adjust:100%}body{overscroll-behavior-y:none}
   </section>
 
   <p class="status" id="status"></p>
-  <p class="bk"><button id="bk">백업 파일 저장</button> · <button id="rs">백업 불러오기</button> · <button id="mdx">마크다운으로 내보내기</button> · <button id="aibtn">Claude 연결</button><input type="file" id="rf" accept="application/json,.json" hidden></p>
+  <p class="bk"><button id="bk">백업 파일 저장</button> · <button id="rs">백업 불러오기</button> · <button id="mdx">마크다운으로 내보내기</button><input type="file" id="rf" accept="application/json,.json" hidden></p>
 </main>
 
 <div id="orb">
@@ -245,14 +240,6 @@ html{-webkit-text-size-adjust:100%}body{overscroll-behavior-y:none}
 </div>
 
 <div id="lb" hidden><img alt="크게 본 사진"></div>
-<div id="set" hidden><div class="scrim" id="setx"></div><div id="setp" role="dialog" aria-label="Claude 연결">
-  <h2>Claude 연결</h2>
-  <p>AI 퀴즈와 주간 회고는 Claude가 만들어요. 설치한 앱에서 쓰려면 Anthropic API 키가 필요해요. 키는 이 기기에만 저장되고, 퀴즈나 회고를 만들 때 기록 내용과 함께 Anthropic으로만 보내져요. 쓴 만큼 API 요금이 나와요.</p>
-  <label for="akey">API 키</label><input id="akey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-…">
-  <label for="amodel">모델</label><select id="amodel"><option value="claude-haiku-5-5">Haiku 5.5 · 빠르고 저렴</option><option value="claude-sonnet-5-5">Sonnet 5.5 · 더 꼼꼼함</option></select>
-  <p id="amsg" style="margin-top:12px" aria-live="polite"></p>
-  <div class="ff"><button class="btn" id="adel">연결 해제</button><div><button class="btn" id="aclose">닫기</button> <button class="btn pri" id="asave">저장하고 확인</button></div></div>
-</div></div>
 <div id="pal" hidden>
   <div class="scrim" id="scrim"></div>
   <div id="panel" role="dialog" aria-label="검색">
@@ -287,7 +274,7 @@ let entries=[],tagF='',favOnly=false,view='log',grpF='',SAMPLE=null,TM=null,BL=n
 const store={mode:'',col:null,
   async init(){
     let db=null,id=null;
-    try{if(window.claude&&claude.use){db=await claude.use('db');const u=await claude.use('user');id=u?await u.id():null;try{SAMPLE=await claude.use('sample')}catch(e){}}}catch(e){}
+    try{if(window.claude&&claude.use){db=await claude.use('db');const u=await claude.use('user');id=u?await u.id():null;try{SAMPLE=await claude.use('sample')}catch(e){}showAI();}}catch(e){}
     if(db&&id){this.mode='cloud';this.col=db.collection('data/users/'+id);
       const timer=setTimeout(()=>{$('status').textContent='저장소에 아직 연결하지 못했어요. 잠시 후 다시 확인해 주세요.'},10000);
       this.col.onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(timer);setStatus()}entries=s.docs.map(d=>({...d.data(),id:d.id}));render()},
@@ -569,24 +556,13 @@ $('bk').onclick=async()=>{const out=[];for(const e of entries){const o={...e};if
   dl('imprint-백업-'+dkey(Date.now())+'.json',JSON.stringify(out),'application/json')};
 setTimeout(async()=>{if(store.mode!=='local'||!entries.length)return;const used=new Set(entries.flatMap(e=>e.imgs||[]));for(const k of await idbKeys())if(!used.has(k))idbDel(k)},8000);
 
-/* Claude: inside Claude the page asks Claude directly; as an installed app it uses the owner's API key */
-const aiMode=()=>SAMPLE?'claude':lsGet('learnlog.key')?'key':'';
-async function ask(prompt){
-  if(SAMPLE){const r=await SAMPLE(prompt,{cache:false});return String(r.text||'')}
-  const key=lsGet('learnlog.key');if(!key)throw{code:'nokey'};let res;
-  try{res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-    body:JSON.stringify({model:lsGet('learnlog.model')||'claude-haiku-5-5',max_tokens:2500,messages:[{role:'user',content:prompt}]})})}catch(x){throw{code:'net'}}
-  if(!res.ok)throw{code:res.status===401||res.status===403?'auth':res.status===429?'rate':res.status===404?'model':'http'};
-  const j=await res.json();return(j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('')}
-const aiErr=e=>({nokey:'먼저 Claude를 연결해 주세요',net:'인터넷 연결을 확인해 주세요',auth:'API 키가 올바르지 않아요',rate:'잠시 후 다시 시도해 주세요',rate_limited:'잠시 후 다시 시도해 주세요',model:'선택한 모델을 쓸 수 없어요',not_granted:'Claude 사용이 허용되지 않았어요',parse:'문제를 만들지 못했어요. 다시 시도해 주세요'}[e&&e.code]||'Claude에서 답을 받지 못했어요');
-function needAI(){if(aiMode())return true;if(store.mode==='cloud'){toast('지금은 Claude를 쓸 수 없어요');return false}openAI();return false}
-function openAI(){$('akey').value=lsGet('learnlog.key')||'';$('amodel').value=lsGet('learnlog.model')||'claude-haiku-5-5';$('amsg').textContent=lsGet('learnlog.key')?'연결돼 있어요.':'';$('set').hidden=false}
-const closeSet=()=>{$('set').hidden=true};
-$('aibtn').onclick=openAI;$('setx').onclick=closeSet;$('aclose').onclick=closeSet;
-$('adel').onclick=()=>{lsSet('learnlog.key',null);$('akey').value='';$('amsg').textContent='연결을 해제했어요. 이 기기에서 키를 지웠어요.'};
-$('asave').onclick=async()=>{const k=$('akey').value.trim();if(!k){$('amsg').textContent='API 키를 입력해 주세요.';return}lsSet('learnlog.key',k);lsSet('learnlog.model',$('amodel').value);$('amsg').textContent='확인하는 중…';
-  try{await ask('"연결됨" 한 단어만 답해 주세요.');$('amsg').textContent='연결됐어요. 이제 AI 퀴즈와 주간 회고를 쓸 수 있어요.'}catch(e){$('amsg').textContent=aiErr(e)+'.'}};
-addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('lb').hidden){$('lb').hidden=true;e.stopImmediatePropagation()}else if(!$('set').hidden){closeSet();e.stopImmediatePropagation()}},true);
+/* Claude: only inside Claude, where the page can ask Claude directly; the installed app has no AI */
+lsSet('learnlog.key',null);lsSet('learnlog.model',null);
+async function ask(prompt){if(!SAMPLE)throw{code:'nokey'};const r=await SAMPLE(prompt,{cache:false});return String(r.text||'')}
+const aiErr=e=>({nokey:'지금은 Claude를 쓸 수 없어요',rate_limited:'잠시 후 다시 시도해 주세요',not_granted:'Claude 사용이 허용되지 않았어요',parse:'문제를 만들지 못했어요. 다시 시도해 주세요'}[e&&e.code]||'Claude에서 답을 받지 못했어요');
+function needAI(){if(SAMPLE)return true;toast(aiErr({code:'nokey'}));return false}
+function showAI(){$('aib').hidden=!SAMPLE;$('aiw').hidden=!SAMPLE}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('lb').hidden){$('lb').hidden=true;e.stopImmediatePropagation()}},true);
 
 /* AI quiz from the owner's own notes */
 let quiz=null;
