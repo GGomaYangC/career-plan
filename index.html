@@ -113,6 +113,26 @@ h2 span{font-weight:400;color:var(--mute);font-size:14px;margin-left:6px}
 .heatm span{overflow:visible}
 #heatinfo{margin:10px 0 0;font-size:13px;color:var(--mute)}
 .fh button{font-size:13px;text-decoration:underline;text-underline-offset:3px;min-height:32px}
+.gch{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:8px}.gch:empty{display:none}
+.pics{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.pics:empty{display:none}
+.pics img{width:92px;height:92px;object-fit:cover;border-radius:12px;background:var(--soft);cursor:zoom-in;box-shadow:0 0 0 1px var(--line)}
+.pk{position:relative}.pk button{position:absolute;top:-6px;right:-6px;width:28px;height:28px;border-radius:999px;background:var(--solid);color:var(--on);font-size:16px;line-height:1}
+#pics{margin:0 0 10px}#pics img{width:64px;height:64px;cursor:default}
+.wl{color:inherit;text-decoration:underline;text-underline-offset:3px;font-weight:500}.wl0{color:var(--mute)}
+.bl{margin:8px 0 0;font-size:13px;color:var(--mute)}
+.wsug{display:flex;gap:6px;flex-wrap:wrap;padding-bottom:8px}.wsug:empty{display:none}.wsug .chip{min-height:34px;font-size:13px}
+.lnk{font-size:14px;text-decoration:underline;text-underline-offset:3px;color:var(--mute);min-height:40px;white-space:nowrap}
+#lb{position:fixed;inset:0;z-index:40;background:rgba(10,10,9,.92);display:grid;place-items:center;cursor:zoom-out}#lb[hidden]{display:none}#lb img{max-width:96vw;max-height:92vh;border-radius:8px}
+#set{position:fixed;inset:0;z-index:35}#set[hidden]{display:none}
+#setp{position:absolute;left:50%;top:min(10vh,80px);width:min(520px,calc(100vw - 24px));transform:translateX(-50%);background:var(--card);border-radius:20px;box-shadow:0 0 0 1px var(--line),0 24px 60px -12px var(--sh);padding:22px;max-height:calc(var(--vvh,100vh) - 32px);overflow-y:auto}
+#setp h2{font-size:20px;margin:0 0 8px}#setp p{margin:0 0 12px;font-size:14px;color:var(--mute)}
+#setp label{display:block;font-size:13px;color:var(--mute);margin:12px 0 6px}
+#setp input,#setp select{width:100%;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--soft);padding:0 12px;font-size:16px}
+.aibar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.aibar:has(#qzbtn[hidden]){display:none}
+.qz .ch{display:block;width:100%;text-align:left;padding:14px 16px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--line);margin-top:8px;min-height:52px;overflow-wrap:anywhere}
+.qz .ch.ok{background:var(--solid);color:var(--on);box-shadow:none}.qz .ch.no{text-decoration:line-through;color:var(--mute)}.qz .ch:disabled{cursor:default}
+.recap.nt{max-height:none;margin-top:14px}.btn:disabled{opacity:.6;cursor:default}
+@media(max-width:600px){#setp{top:12px}}
 .wrap{padding-top:calc(clamp(28px,5vw,64px) + env(safe-area-inset-top));padding-left:max(5vw,16px,env(safe-area-inset-left));padding-right:max(5vw,16px,env(safe-area-inset-right))}
 .bk{margin:4px 0 0;font-size:13px;color:var(--mute)}.bk button{min-height:44px;text-decoration:underline;text-underline-offset:3px}
 html{-webkit-text-size-adjust:100%}body{overscroll-behavior-y:none}
@@ -179,6 +199,7 @@ html{-webkit-text-size-adjust:100%}body{overscroll-behavior-y:none}
   <nav class="tabs" id="tabs" role="tablist"><i class="ind" id="ind"></i><button role="tab" data-v="log" class="on">기록</button><button role="tab" data-v="review">복습<small id="rb"></small></button><button role="tab" data-v="stats">통계</button></nav>
 
   <section id="v-log">
+    <div class="gch" id="gchips"></div>
     <div class="filters">
       <div class="chips" id="chips"></div>
       <div class="tg"><span id="tgl">즐겨찾기만</span><button class="sw" id="tog" role="switch" aria-checked="false" aria-labelledby="tgl"><i id="knob"></i></button></div>
@@ -186,10 +207,12 @@ html{-webkit-text-size-adjust:100%}body{overscroll-behavior-y:none}
     <div id="list"></div>
   </section>
 
-  <section id="v-review" hidden><div id="rev"></div></section>
+  <section id="v-review" hidden><div class="aibar"><button class="btn sec" id="qzbtn">AI 퀴즈 풀기</button></div><div id="quiz" class="qz"></div><div id="rev"></div></section>
 
   <section id="v-stats" hidden>
     <div class="kpis"><div><b id="k1">0</b><span>전체 기록</span></div><div><b id="k2">0</b><span>이번 주</span></div><div><b id="k3">0</b><span>연속 기록일</span></div><div><b id="k4">0</b><span>분야</span></div></div>
+    <h2>주간 회고<span>최근 7일</span></h2>
+    <div class="panelc"><button class="btn sec" id="rcbtn">AI로 회고 만들기</button><div class="nt recap" id="recap"></div></div>
     <h2>주별 기록<span>최근 12주</span></h2>
     <div class="panelc"><div class="fig" id="fig"><svg id="svg"></svg><div class="tip" id="tip"></div></div></div>
     <h2>기록 달력<span>최근 20주</span></h2>
@@ -199,7 +222,7 @@ html{-webkit-text-size-adjust:100%}body{overscroll-behavior-y:none}
   </section>
 
   <p class="status" id="status"></p>
-  <p class="bk"><button id="bk">백업 파일 저장</button> · <button id="rs">백업 불러오기</button> · <button id="mdx">마크다운으로 내보내기</button><input type="file" id="rf" accept="application/json,.json" hidden></p>
+  <p class="bk"><button id="bk">백업 파일 저장</button> · <button id="rs">백업 불러오기</button> · <button id="mdx">마크다운으로 내보내기</button> · <button id="aibtn">Claude 연결</button><input type="file" id="rf" accept="application/json,.json" hidden></p>
 </main>
 
 <div id="orb">
@@ -209,8 +232,10 @@ html{-webkit-text-size-adjust:100%}body{overscroll-behavior-y:none}
     <form id="form" autocomplete="off">
       <div class="fh"><span id="fhl">새로 배운 것</span><button type="button" id="clr" hidden>임시 저장 지우기</button><span id="fdate"></span></div>
       <input id="ft" maxlength="120" placeholder="무엇을 배웠나요?" aria-label="제목">
-      <textarea id="fn" rows="5" maxlength="4000" placeholder="핵심 내용, 헷갈렸던 점… 마크다운과 ``` 코드 블록을 쓸 수 있어요" aria-label="내용"></textarea>
+      <textarea id="fn" rows="5" maxlength="4000" placeholder="핵심 내용, 헷갈렸던 점… 마크다운과 ``` 코드 블록을 쓸 수 있고, [[ 를 치면 다른 기록을 연결해요" aria-label="내용"></textarea>
+      <div class="wsug" id="wsug"></div><div class="pics" id="pics"></div>
       <div class="trow"><input id="fg" maxlength="30" placeholder="분야 (예: 자료구조)" aria-label="분야"><span id="tsug" style="display:contents"></span></div>
+      <div class="trow"><input id="fgr" maxlength="30" placeholder="묶음 (예: 2026-2학기)" aria-label="묶음" style="flex:1 1 140px;border:0;background:var(--soft);border-radius:10px;padding:8px 12px;font-size:16px;outline:none"><span id="gsug" style="display:contents"></span><button type="button" class="lnk" id="addpic">사진 추가</button><input type="file" id="pf" accept="image/*" multiple hidden></div>
       <div class="ff"><small id="hint">⌘↵ 저장 · esc 닫기</small><div><button type="button" class="btn" id="cancel">취소</button> <button type="submit" class="btn pri">저장</button></div></div>
     </form>
   </div>
@@ -219,6 +244,15 @@ html{-webkit-text-size-adjust:100%}body{overscroll-behavior-y:none}
   <div class="lay solid" data-s="toast"><span id="tmsg"></span><button id="tact"></button></div>
 </div>
 
+<div id="lb" hidden><img alt="크게 본 사진"></div>
+<div id="set" hidden><div class="scrim" id="setx"></div><div id="setp" role="dialog" aria-label="Claude 연결">
+  <h2>Claude 연결</h2>
+  <p>AI 퀴즈와 주간 회고는 Claude가 만들어요. 설치한 앱에서 쓰려면 Anthropic API 키가 필요해요. 키는 이 기기에만 저장되고, 퀴즈나 회고를 만들 때 기록 내용과 함께 Anthropic으로만 보내져요. 쓴 만큼 API 요금이 나와요.</p>
+  <label for="akey">API 키</label><input id="akey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-…">
+  <label for="amodel">모델</label><select id="amodel"><option value="claude-haiku-5-5">Haiku 5.5 · 빠르고 저렴</option><option value="claude-sonnet-5-5">Sonnet 5.5 · 더 꼼꼼함</option></select>
+  <p id="amsg" style="margin-top:12px" aria-live="polite"></p>
+  <div class="ff"><button class="btn" id="adel">연결 해제</button><div><button class="btn" id="aclose">닫기</button> <button class="btn pri" id="asave">저장하고 확인</button></div></div>
+</div></div>
 <div id="pal" hidden>
   <div class="scrim" id="scrim"></div>
   <div id="panel" role="dialog" aria-label="검색">
@@ -249,11 +283,11 @@ function kick(){if(!running){running=true;requestAnimationFrame(tick)}}
 function tick(){const t=now();let b=false;for(const d of drawers)if(d(t))b=true;if(b)requestAnimationFrame(tick);else running=false}
 
 /* data */
-let entries=[],tagF='',favOnly=false,view='log';
+let entries=[],tagF='',favOnly=false,view='log',grpF='',SAMPLE=null,TM=null,BL=null;
 const store={mode:'',col:null,
   async init(){
     let db=null,id=null;
-    try{if(window.claude&&claude.use){db=await claude.use('db');const u=await claude.use('user');id=u?await u.id():null}}catch(e){}
+    try{if(window.claude&&claude.use){db=await claude.use('db');const u=await claude.use('user');id=u?await u.id():null;try{SAMPLE=await claude.use('sample')}catch(e){}}}catch(e){}
     if(db&&id){this.mode='cloud';this.col=db.collection('data/users/'+id);
       const timer=setTimeout(()=>{$('status').textContent='저장소에 아직 연결하지 못했어요. 잠시 후 다시 확인해 주세요.'},10000);
       this.col.onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(timer);setStatus()}entries=s.docs.map(d=>({...d.data(),id:d.id}));render()},
@@ -264,7 +298,7 @@ const store={mode:'',col:null,
     if(this.mode==='cloud')await this.col.doc(id).set(body);else this.saveLocal()},
   async del(id){entries=entries.filter(x=>x.id!==id);render();if(this.mode==='cloud')await this.col.doc(id).delete();else this.saveLocal()},
   saveLocal(){try{localStorage.setItem('learnlog.v1',JSON.stringify(entries))}catch(e){}}};
-function setStatus(){$('status').textContent=store.mode==='cloud'?'내 계정에 나만 볼 수 있게 저장돼요.':'기록은 이 기기에만 저장돼요. 가끔 백업 파일을 저장해 두세요.'}
+function setStatus(){document.querySelector('.bk').hidden=store.mode==='cloud';$('status').textContent=store.mode==='cloud'?'내 계정에 나만 볼 수 있게 저장돼요.':'기록은 이 기기에만 저장돼요. 가끔 백업 파일을 저장해 두세요.'}
 
 /* dates */
 const pad=n=>String(n).padStart(2,'0');
@@ -275,13 +309,14 @@ function dayLabel(ms){const d=new Date(ms),t=new Date();const y=new Date();y.set
   return [dkey(ms)===dkey(+t)?'오늘':dkey(ms)===dkey(+y)?'어제':(d.getFullYear()!==t.getFullYear()?d.getFullYear()+'년 ':'')+(d.getMonth()+1)+'월 '+d.getDate()+'일',sub]}
 function wk(ms){const d=new Date(ms);d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return +d}
 function streak(){const s=new Set(entries.map(e=>dkey(e.createdAt)));const d=new Date();if(!s.has(dkey(+d)))d.setDate(d.getDate()-1);let c=0;while(s.has(dkey(+d))){c++;d.setDate(d.getDate()-1)}return c}
-function tagCounts(){const m=new Map();for(const e of entries)if(e.tag)m.set(e.tag,(m.get(e.tag)||0)+1);return[...m].sort((a,b)=>b[1]-a[1])}
+function tagCounts(L=entries){const m=new Map();for(const e of L)if(e.tag)m.set(e.tag,(m.get(e.tag)||0)+1);return[...m].sort((a,b)=>b[1]-a[1])}
 
 /* markdown: escaped first, then a small safe subset */
 function md(src){const L=String(src||'').replace(/\r/g,'').split('\n'),o=[];let i=0;
   const inl=s=>{const cs=[];s=esc(s).replace(/`([^`]+)`/g,(m,c)=>'\u0001'+(cs.push(c)-1)+'\u0001')
     .replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/(^|[^*\w])\*([^*\s][^*]*)\*/g,'$1<i>$2</i>')
     .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+    s=s.replace(/\[\[([^\[\]]+)\]\]/g,(m,t)=>{const id=tmap().get(t.trim().toLowerCase());return id?`<a href="#" class="wl" data-id="${esc(id)}">${t}</a>`:`<span class="wl0">${t}</span>`});
     return s.replace(/\u0001(\d+)\u0001/g,(m,n)=>'<code>'+cs[n]+'</code>')};
   const U=/^\s*[-*]\s+/,O=/^\s*\d+[.)]\s+/,Q=/^>\s?/,Hh=/^#{1,3}\s+/,F=/^```/;
   while(i<L.length){const l=L[i];
@@ -304,10 +339,10 @@ function renderReview(){const q=dueList(),box=$('rev');
     box.innerHTML=`<div class="empty"><b>${entries.length?'오늘 복습할 것이 없어요':'복습할 기록이 아직 없어요'}</b>${entries.length?nx:'기록을 남기면 1일, 3일, 7일, 30일 뒤에 여기에 다시 나와요.'}</div>`;return}
   const e=q[0],s=e.rv||0,open=revId===e.id,ago=Math.round((addDays(Date.now(),0)-addDays(e.createdAt,0))/864e5);
   box.innerHTML=`<p class="rq">오늘 복습할 것 <b>${q.length}개</b></p><article class="card" id="rcard"><div class="meta">${e.tag?`<span class="tag">#${esc(e.tag)}</span>`:''}<span>${ago}일 전 기록</span><span>복습 ${s+1}/${IV.length}단계</span></div><h3>${esc(e.title)}</h3>`+
-    (open?`<div class="nt open" id="rnote">${e.note?md(e.note):'<p>제목만 적어 둔 기록이에요.</p>'}</div><div class="rbtn"><button class="btn sec" data-g="0">헷갈려요<kbd>1</kbd></button><button class="btn pri" data-g="1">기억나요<kbd>2</kbd></button></div><p class="rh">기억나면 ${s+1<IV.length?IV[s+1]+'일 뒤에 다시 나오고':'복습이 끝나고'}, 헷갈리면 내일 다시 나와요.</p>`
+    (open?`<div class="nt open" id="rnote">${e.note?md(e.note):'<p>제목만 적어 둔 기록이에요.</p>'}${pics(e)}</div><div class="rbtn"><button class="btn sec" data-g="0">헷갈려요<kbd>1</kbd></button><button class="btn pri" data-g="1">기억나요<kbd>2</kbd></button></div><p class="rh">기억나면 ${s+1<IV.length?IV[s+1]+'일 뒤에 다시 나오고':'복습이 끝나고'}, 헷갈리면 내일 다시 나와요.</p>`
          :`<p class="rh">내용을 먼저 떠올려 본 뒤 확인해 보세요.</p><div class="rbtn"><button class="btn pri" data-g="show">내용 보기<kbd>Space</kbd></button></div>`)+`</article>`;
-  if(cardId!==e.id){cardId=e.id;RC.snap(0);RC.to(1)}}
-function grade(g){const e=dueList()[0];if(!e)return;
+  hydrate();if(cardId!==e.id){cardId=e.id;RC.snap(0);RC.to(1)}}
+function grade(g){if(quiz)return;const e=dueList()[0];if(!e)return;
   if(g==='show'){if(revId===e.id)return;revId=e.id;renderReview();RO.snap(0);RO.to(1);return}
   if(revId!==e.id)return;const ok=g==='1',rv=ok?(e.rv||0)+1:0;revId=null;
   safe(store.put({...e,rv,due:ok?(rv<IV.length?addDays(Date.now(),IV[rv]):0):addDays(Date.now(),1),reviewedAt:Date.now(),ms:(e.ms||0)+(ok?0:1)}))}
@@ -320,19 +355,21 @@ const I={star:'<path d="M12 3.6l2.55 5.2 5.75.84-4.15 4.05.98 5.71L12 16.7l-5.13
 const ic=(a,on,label)=>`<button class="ic${on?' on':''}" data-a="${a}" aria-label="${label}"><svg viewBox="0 0 24 24">${I[a]}</svg></button>`;
 
 /* render */
-function render(){
+function render(){TM=null;BL=null;
   const n=entries.length,st=streak();
   const dn=dueList().length,rbt=dn?String(dn):'';
   $('sub').textContent=n?[`${n}개 기록`,st?st+'일 연속 기록 중':'',dn?`오늘 복습 ${dn}개`:''].filter(Boolean).join(' · '):'오늘 배운 것을 하나씩 쌓아가는 곳';
   if($('rb').textContent!==rbt){$('rb').textContent=rbt;moveInd(true)}
-  const tc=tagCounts(),hard=e=>(e.ms||0)>0&&(e.rv||0)<IV.length,hn=entries.filter(hard).length;if(tagF==='!hard'?!hn:tagF&&!tc.some(t=>t[0]===tagF))tagF='';
-  $('chips').innerHTML=`<button class="chip${tagF?'':' on'}" data-t="">전체<small>${n}</small></button>`+(hn?`<button class="chip${tagF==='!hard'?' on':''}" data-t="!hard">헷갈린 것<small>${hn}</small></button>`:'')+tc.map(([t,c])=>`<button class="chip${t===tagF?' on':''}" data-t="${esc(t)}">#${esc(t)}<small>${c}</small></button>`).join('');
-  const list=entries.filter(e=>(!tagF||(tagF==='!hard'?hard(e):e.tag===tagF))&&(!favOnly||e.starred)).sort((a,b)=>b.createdAt-a.createdAt);
+  const gs=grpCounts();if(grpF&&!gs.some(g=>g[0]===grpF))grpF='';const base=grpF?entries.filter(e=>e.grp===grpF):entries;
+  $('gchips').innerHTML=gs.length?`<button class="chip${grpF?'':' on'}" data-g="">모든 묶음</button>`+gs.map(([g,c])=>`<button class="chip${g===grpF?' on':''}" data-g="${esc(g)}">${esc(g)}<small>${c}</small></button>`).join(''):'';
+  const tc=tagCounts(),tcb=tagCounts(base),hard=e=>(e.ms||0)>0&&(e.rv||0)<IV.length,hn=base.filter(hard).length;if(tagF==='!hard'?!hn:tagF&&!tcb.some(t=>t[0]===tagF))tagF='';
+  $('chips').innerHTML=`<button class="chip${tagF?'':' on'}" data-t="">전체<small>${base.length}</small></button>`+(hn?`<button class="chip${tagF==='!hard'?' on':''}" data-t="!hard">헷갈린 것<small>${hn}</small></button>`:'')+tcb.map(([t,c])=>`<button class="chip${t===tagF?' on':''}" data-t="${esc(t)}">#${esc(t)}<small>${c}</small></button>`).join('');
+  const list=base.filter(e=>(!tagF||(tagF==='!hard'?hard(e):e.tag===tagF))&&(!favOnly||e.starred)).sort((a,b)=>b.createdAt-a.createdAt);
   if(!list.length){$('list').innerHTML=n?`<div class="empty"><b>조건에 맞는 기록이 없어요</b>필터를 바꿔 보세요.</div>`:`<div class="empty"><b>아직 기록이 없어요</b>${TOUCH?'아래 버튼을 눌러 오늘 배운 것을 남겨 보세요.':'아래 버튼이나 <kbd>N</kbd> 키로 오늘 배운 것을 남겨 보세요.'}</div>`}
   else{const g=[];for(const e of list){const k=dkey(e.createdAt);if(!g.length||g[g.length-1].k!==k)g.push({k,ms:e.createdAt,a:[]});g[g.length-1].a.push(e)}
     $('list').innerHTML=g.map(x=>{const[l,s]=dayLabel(x.ms);return`<div class="day"><div class="dl"><b>${l}</b><span>${s}</span></div><div class="items">${x.a.map(e=>{const d=new Date(e.createdAt);
-      return`<article class="it" id="e-${esc(e.id)}" data-id="${esc(e.id)}"><div class="ih"><h3>${esc(e.title)}</h3><div class="act">${ic('star',e.starred,'즐겨찾기')}${ic('edit',0,'수정')}${ic('del',0,'삭제')}</div></div>${e.note?`<div class="nt${openSet.has(e.id)?' open':''}">${md(e.note)}</div><button class="more" data-a="more" hidden>더 보기</button>`:''}<div class="meta">${e.tag?`<span class="tag">#${esc(e.tag)}</span>`:''}<time>${pad(d.getHours())}:${pad(d.getMinutes())}</time><span>${(e.rv||0)>=IV.length?'복습 완료':'복습 '+(e.rv||0)+'/'+IV.length}</span>${hard(e)?`<span>헷갈림 ${Number(e.ms)||0}회</span>`:''}</div></article>`}).join('')}</div></div>`}).join('')}
-  measure();renderReview();renderHeat();
+      return`<article class="it" id="e-${esc(e.id)}" data-id="${esc(e.id)}"><div class="ih"><h3>${esc(e.title)}</h3><div class="act">${ic('star',e.starred,'즐겨찾기')}${ic('edit',0,'수정')}${ic('del',0,'삭제')}</div></div>${e.note?`<div class="nt${openSet.has(e.id)?' open':''}">${md(e.note)}</div><button class="more" data-a="more" hidden>더 보기</button>`:''}${pics(e)}${backl(e)}<div class="meta">${e.tag?`<span class="tag">#${esc(e.tag)}</span>`:''}${e.grp?`<span>${esc(e.grp)}</span>`:''}<time>${pad(d.getHours())}:${pad(d.getMinutes())}</time><span>${(e.rv||0)>=IV.length?'복습 완료':'복습 '+(e.rv||0)+'/'+IV.length}</span>${hard(e)?`<span>헷갈림 ${Number(e.ms)||0}회</span>`:''}</div></article>`}).join('')}</div></div>`}).join('')}
+  measure();renderReview();renderHeat();hydrate();
   const tw=wk(Date.now());
   $('k1').textContent=n;$('k2').textContent=entries.filter(e=>wk(e.createdAt)===tw).length;$('k3').textContent=st;$('k4').textContent=tc.length;
   const un=entries.filter(e=>!e.tag).length,rows=un?[...tc,['분류 없음',un]]:tc,mx=Math.max(1,...rows.map(r=>r[1]));
@@ -418,7 +455,7 @@ function tagSug(){const tc=tagCounts().slice(0,5);$('tsug').innerHTML=tc.map(([t
 $('tsug').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)$('fg').value=c.dataset.t});
 function openCompose(e){clearTimeout(toastT);editId=e?e.id:null;$('fhl').textContent=e?'수정하기':'새로 배운 것';
   const d=new Date(e?e.createdAt:Date.now());$('fdate').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일`;
-  $('ft').value=e?e.title:'';$('fn').value=e?e.note||'':'';$('fg').value=e?e.tag||'':'';$('clr').hidden=true;
+  $('ft').value=e?e.title:'';$('fn').value=e?e.note||'':'';$('fg').value=e?e.tag||'':'';$('clr').hidden=true;$('fgr').value=e?e.grp||'':(grpF||lsGet('learnlog.grp')||'');pend=[];keep=e&&e.imgs?[...e.imgs]:[];wsLast='';$('wsug').innerHTML='';$('addpic').hidden=store.mode==='cloud';gSug();drawPics();
   if(!e){const d=draft();if(d&&(d.t||d.n)){$('ft').value=String(d.t||'').slice(0,120);$('fn').value=String(d.n||'').slice(0,4000);$('fg').value=String(d.g||'').slice(0,30);$('fhl').textContent='임시 저장된 내용';$('clr').hidden=false}}$('ft').removeAttribute('aria-invalid');tagSug();
   go('compose');$('ft').focus({preventScroll:true})}
 function closeCompose(){go('idle');$('newbtn').focus({preventScroll:true})}
@@ -427,14 +464,14 @@ $('cancel').addEventListener('click',closeCompose);
 $('form').addEventListener('submit',e=>{e.preventDefault();save()});
 async function save(){const title=$('ft').value.trim();if(!title){$('ft').setAttribute('aria-invalid','true');$('ft').focus();return}
   const old=editId&&entries.find(x=>x.id===editId);
-  const e={...(old||{}),id:old?old.id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),title,note:$('fn').value.trim(),tag:$('fg').value.trim().replace(/^#/,''),
+  const e={...(old||{}),id:old?old.id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),title,note:$('fn').value.trim(),tag:$('fg').value.trim().replace(/^#/,''),grp:$('fgr').value.trim(),imgs:[...keep,...pend.map(p=>p.k)],
     starred:old?!!old.starred:false,createdAt:old?old.createdAt:Date.now(),updatedAt:Date.now()};
   document.activeElement.blur();go('saving');
-  try{await Promise.all([store.put(e),wait(520)])}catch(err){toast('저장하지 못했어요. 다시 시도해 주세요','다시 열기',()=>openCompose(e));return}
+  try{for(const p of pend)await idbPut(p.k,p.blob);lsSet('learnlog.grp',e.grp||null);await Promise.all([store.put(e),wait(520)])}catch(err){toast('저장하지 못했어요. 다시 시도해 주세요','다시 열기',()=>openCompose(e));return}
   if(!old)dropDraft();go('done');await wait(700);toast(old?'수정했어요':'기록했어요','보기',()=>jump(e.id))}
 function toast(msg,act,fn){clearTimeout(toastT);$('tmsg').textContent=msg;$('tact').textContent=act||'';$('tact').onclick=()=>{clearTimeout(toastT);go('idle');fn&&fn()};
   go('toast');toastT=setTimeout(()=>{if(state==='toast')go('idle')},3600)}
-function jump(id){tagF='';favOnly=false;$('tog').setAttribute('aria-checked','false');KL.to(4,26);KR.to(24,14);setView('log');render();
+function jump(id){tagF='';grpF='';favOnly=false;$('tog').setAttribute('aria-checked','false');KL.to(4,26);KR.to(24,14);setView('log');render();
   const el=$('e-'+id);if(!el)return;el.scrollIntoView({block:'center',behavior:RM?'auto':'smooth'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1400)}
 
 /* ⌘K */
@@ -485,16 +522,111 @@ $('mdx').onclick=()=>{if(!entries.length){toast('내보낼 기록이 없어요')
   for(const e of [...entries].sort((a,b)=>b.createdAt-a.createdAt)){const k=dkey(e.createdAt);if(k!==day){day=k;o+='\n## '+k+'\n'}o+='\n### '+e.title+'\n'+(e.tag?'\n#'+e.tag+'\n':'')+(e.note?'\n'+e.note+'\n':'')}
   dl('배운것-'+dkey(Date.now())+'.md',o,'text/markdown');toast('마크다운 파일로 내보냈어요')};
 
+/* small helpers */
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(x){return null}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(x){}};
+
+/* links between entries: [[title]] in a note points at the entry with that title */
+function tmap(){if(!TM){TM=new Map();for(const e of entries)TM.set(esc(e.title).trim().toLowerCase(),e.id)}return TM}
+function blinks(){if(!BL){BL=new Map();const t=tmap();for(const e of entries){const seen=new Set();for(const m of String(e.note||'').matchAll(/\[\[([^\[\]]+)\]\]/g)){const id=t.get(esc(m[1]).trim().toLowerCase());if(id&&id!==e.id&&!seen.has(id)){seen.add(id);if(!BL.has(id))BL.set(id,[]);BL.get(id).push(e)}}}}return BL}
+function backl(e){const a=blinks().get(e.id);return a?`<p class="bl">이 기록을 연결한 것: ${a.slice(0,6).map(x=>`<a href="#" class="wl" data-id="${esc(x.id)}">${esc(x.title)}</a>`).join(', ')}</p>`:''}
+function pics(e){return e.imgs&&e.imgs.length?`<div class="pics">${e.imgs.slice(0,3).map(k=>`<img alt="첨부 사진" data-k="${esc(k)}">`).join('')}</div>`:''}
+document.addEventListener('click',ev=>{const a=ev.target.closest('.wl');if(a){ev.preventDefault();jump(a.dataset.id);return}
+  const im=ev.target.closest('.pics img[src]');if(im&&!im.closest('#pics')){$('lb').firstElementChild.src=im.src;$('lb').hidden=false}});
+$('lb').onclick=()=>{$('lb').hidden=true};
+function wq(){const ta=$('fn'),m=ta.value.slice(0,ta.selectionStart).match(/\[\[([^\[\]\n]*)$/);return m?m[1]:null}
+let wsLast='';
+function drawW(){const q=wq();let h='';if(q!==null){const s=q.trim().toLowerCase();h=entries.filter(e=>e.id!==editId&&(!s||e.title.toLowerCase().includes(s))).sort((a,b)=>b.createdAt-a.createdAt).slice(0,5).map(e=>`<button type="button" class="chip" data-id="${esc(e.id)}">${esc(e.title)}</button>`).join('')}
+  if(wsLast!==h){wsLast=h;$('wsug').innerHTML=h;vvFit()}}
+['input','keyup','click'].forEach(t=>$('fn').addEventListener(t,drawW));
+$('wsug').addEventListener('pointerdown',e=>e.preventDefault());
+$('wsug').addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(!b)return;const e=entries.find(x=>x.id===b.dataset.id);if(!e)return;
+  const ta=$('fn'),p=ta.selectionStart,st=ta.value.slice(0,p).lastIndexOf('[[');if(st<0)return;ta.value=ta.value.slice(0,st)+'[['+e.title+']] '+ta.value.slice(p);
+  const np=st+e.title.length+5;ta.focus({preventScroll:true});ta.setSelectionRange(np,np);ta.dispatchEvent(new Event('input',{bubbles:true}))});
+
+/* groups: a term or course that sits above tags */
+function grpCounts(){const m=new Map();for(const e of entries)if(e.grp)m.set(e.grp,(m.get(e.grp)||0)+1);return[...m].sort((a,b)=>b[0].localeCompare(a[0]))}
+function gSug(){$('gsug').innerHTML=grpCounts().slice(0,3).map(([g])=>`<button type="button" class="chip" data-g="${esc(g)}">${esc(g)}</button>`).join('')}
+$('gsug').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)$('fgr').value=c.dataset.g});
+$('gchips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){grpF=c.dataset.g;render()}});
+
+/* photos: shrunk on the device and kept in IndexedDB (device-only mode) */
+let idbP=null,pend=[],keep=[];const urls=new Map();
+function idb(){return idbP||(idbP=new Promise((res,rej)=>{const r=indexedDB.open('learnlog',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))}
+const idbDo=(mode,f)=>idb().then(d=>new Promise((res,rej)=>{const tx=d.transaction('img',mode),rq=f(tx.objectStore('img'));tx.oncomplete=()=>res(rq.result);tx.onerror=tx.onabort=()=>rej(tx.error)}));
+const idbPut=(k,b)=>idbDo('readwrite',s=>s.put(b,k)),idbGet=k=>idbDo('readonly',s=>s.get(k)).catch(()=>null),idbDel=k=>idbDo('readwrite',s=>s.delete(k)).catch(()=>{}),idbKeys=()=>idbDo('readonly',s=>s.getAllKeys()).catch(()=>[]);
+function hydrate(){for(const im of document.querySelectorAll('img[data-k]:not([src])')){const k=im.dataset.k;if(urls.has(k))im.src=urls.get(k);else idbGet(k).then(b=>{if(!b)return;if(!urls.has(k))urls.set(k,URL.createObjectURL(b));im.src=urls.get(k)})}}
+async function shrink(f){const bmp=await createImageBitmap(f),m=Math.min(1,1280/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.round(bmp.width*m);c.height=Math.round(bmp.height*m);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('img')),'image/jpeg',.8))}
+function drawPics(msg){$('pics').innerHTML=keep.map(k=>`<span class="pk"><img alt="" data-k="${esc(k)}"><button type="button" data-rk="${esc(k)}" aria-label="사진 빼기">×</button></span>`).join('')+pend.map((p,i)=>`<span class="pk"><img alt="" src="${p.url}"><button type="button" data-rp="${i}" aria-label="사진 빼기">×</button></span>`).join('');
+  hydrate();$('addpic').textContent=msg||(keep.length+pend.length>=3?'사진은 3장까지':'사진 추가');vvFit()}
+$('pics').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.rk)keep=keep.filter(k=>k!==b.dataset.rk);else pend.splice(+b.dataset.rp,1);drawPics()});
+$('addpic').onclick=()=>{if(keep.length+pend.length<3)$('pf').click()};
+$('pf').onchange=async ev=>{const fs=[...ev.target.files];ev.target.value='';let bad=false;
+  for(const f of fs){if(keep.length+pend.length>=3)break;try{const blob=await shrink(f);pend.push({k:'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),blob,url:URL.createObjectURL(blob)})}catch(x){bad=true}}drawPics(bad?'읽지 못한 사진이 있어요':'')};
+const blobToData=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b)});
+function dataToBlob(d){const m=/^data:(image\/(?:jpeg|png|webp|gif));base64,([A-Za-z0-9+/=]+)$/.exec(d);if(!m)return null;const s=atob(m[2]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new Blob([u],{type:m[1]})}
+async function takeImgs(x,v){if(!Array.isArray(x.imgs)||!Array.isArray(x._img))return;for(let i=0;i<Math.min(3,x.imgs.length);i++){const k=String(x.imgs[i]),b=typeof x._img[i]==='string'?dataToBlob(x._img[i]):null;if(b&&/^[\w-]{1,40}$/.test(k)){try{await idbPut(k,b);v.imgs.push(k)}catch(e){}}}}
+$('bk').onclick=async()=>{const out=[];for(const e of entries){const o={...e};if(e.imgs&&e.imgs.length){o._img=[];for(const k of e.imgs){const b=await idbGet(k);o._img.push(b?await blobToData(b):'')}}out.push(o)}
+  dl('배운것-백업-'+dkey(Date.now())+'.json',JSON.stringify(out),'application/json')};
+setTimeout(async()=>{if(store.mode!=='local'||!entries.length)return;const used=new Set(entries.flatMap(e=>e.imgs||[]));for(const k of await idbKeys())if(!used.has(k))idbDel(k)},8000);
+
+/* Claude: inside Claude the page asks Claude directly; as an installed app it uses the owner's API key */
+const aiMode=()=>SAMPLE?'claude':lsGet('learnlog.key')?'key':'';
+async function ask(prompt){
+  if(SAMPLE){const r=await SAMPLE(prompt,{cache:false});return String(r.text||'')}
+  const key=lsGet('learnlog.key');if(!key)throw{code:'nokey'};let res;
+  try{res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model:lsGet('learnlog.model')||'claude-haiku-5-5',max_tokens:2500,messages:[{role:'user',content:prompt}]})})}catch(x){throw{code:'net'}}
+  if(!res.ok)throw{code:res.status===401||res.status===403?'auth':res.status===429?'rate':res.status===404?'model':'http'};
+  const j=await res.json();return(j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('')}
+const aiErr=e=>({nokey:'먼저 Claude를 연결해 주세요',net:'인터넷 연결을 확인해 주세요',auth:'API 키가 올바르지 않아요',rate:'잠시 후 다시 시도해 주세요',rate_limited:'잠시 후 다시 시도해 주세요',model:'선택한 모델을 쓸 수 없어요',not_granted:'Claude 사용이 허용되지 않았어요',parse:'문제를 만들지 못했어요. 다시 시도해 주세요'}[e&&e.code]||'Claude에서 답을 받지 못했어요');
+function needAI(){if(aiMode())return true;if(store.mode==='cloud'){toast('지금은 Claude를 쓸 수 없어요');return false}openAI();return false}
+function openAI(){$('akey').value=lsGet('learnlog.key')||'';$('amodel').value=lsGet('learnlog.model')||'claude-haiku-5-5';$('amsg').textContent=lsGet('learnlog.key')?'연결돼 있어요.':'';$('set').hidden=false}
+const closeSet=()=>{$('set').hidden=true};
+$('aibtn').onclick=openAI;$('setx').onclick=closeSet;$('aclose').onclick=closeSet;
+$('adel').onclick=()=>{lsSet('learnlog.key',null);$('akey').value='';$('amsg').textContent='연결을 해제했어요. 이 기기에서 키를 지웠어요.'};
+$('asave').onclick=async()=>{const k=$('akey').value.trim();if(!k){$('amsg').textContent='API 키를 입력해 주세요.';return}lsSet('learnlog.key',k);lsSet('learnlog.model',$('amodel').value);$('amsg').textContent='확인하는 중…';
+  try{await ask('"연결됨" 한 단어만 답해 주세요.');$('amsg').textContent='연결됐어요. 이제 AI 퀴즈와 주간 회고를 쓸 수 있어요.'}catch(e){$('amsg').textContent=aiErr(e)+'.'}};
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('lb').hidden){$('lb').hidden=true;e.stopImmediatePropagation()}else if(!$('set').hidden){closeSet();e.stopImmediatePropagation()}},true);
+
+/* AI quiz from the owner's own notes */
+let quiz=null;
+function pickQ(){const seen=new Set(),out=[];for(const e of [...dueList(),...entries.filter(e=>(e.ms||0)>0),...[...entries].sort((a,b)=>b.createdAt-a.createdAt)]){if(!seen.has(e.id)&&String(e.note||'').trim().length>=10){seen.add(e.id);out.push(e)}if(out.length>=5)break}return out}
+$('qzbtn').onclick=async()=>{if(quiz)return;const src=pickQ();if(!src.length){toast('내용이 적힌 기록이 있어야 퀴즈를 만들 수 있어요');return}if(!needAI())return;
+  quiz={load:true};drawQuiz();
+  try{const t=await ask('다음은 한 학생이 직접 적은 학습 기록이다. 기록마다 그 내용을 이해했는지 확인하는 4지선다 문제를 하나씩 한국어로 만들어라. 정답은 반드시 기록 내용에 근거해야 하고, 오답 보기는 그럴듯해야 한다. 정답 위치는 문제마다 다르게 섞어라. 다른 말 없이 JSON 배열만 출력하라. 형식: [{"id":"기록의 id","q":"문제","choices":["보기1","보기2","보기3","보기4"],"answer":0,"why":"한두 문장 해설"}]\n\n기록:\n'+JSON.stringify(src.map(e=>({id:e.id,title:e.title,tag:e.tag||'',note:String(e.note).slice(0,1500)}))));
+    let a;try{a=JSON.parse(t.slice(t.indexOf('['),t.lastIndexOf(']')+1))}catch(x){throw{code:'parse'}}
+    a=(Array.isArray(a)?a:[]).filter(x=>x&&typeof x.q==='string'&&Array.isArray(x.choices)&&x.choices.length===4&&x.choices.every(c=>typeof c==='string')&&Number.isInteger(x.answer)&&x.answer>=0&&x.answer<4).slice(0,5);
+    if(!a.length)throw{code:'parse'};quiz={qs:a,i:0,pick:-1,score:0}}catch(e){quiz=null;toast(aiErr(e))}
+  drawQuiz()};
+function drawQuiz(){const box=$('quiz');$('rev').hidden=!!quiz;$('qzbtn').hidden=!!quiz;
+  if(!quiz){box.innerHTML='';return}
+  if(quiz.load){box.innerHTML='<div class="empty"><b>문제를 만드는 중…</b>Claude가 기록을 읽고 있어요. 조금만 기다려 주세요.</div>';return}
+  if(quiz.i>=quiz.qs.length){box.innerHTML=`<div class="card"><h3>${quiz.qs.length}문제 중 ${quiz.score}개 맞혔어요</h3><p class="rh">틀린 문제의 기록은 ‘헷갈린 것’에 표시했어요.</p><div class="rbtn"><button class="btn pri" data-q="close">닫기</button></div></div>`;return}
+  const q=quiz.qs[quiz.i],done=quiz.pick>=0;
+  box.innerHTML=`<p class="rq">AI 퀴즈 <b>${quiz.i+1} / ${quiz.qs.length}</b></p><div class="card"><h3 style="font-size:20px;line-height:1.4">${esc(q.q)}</h3>`+q.choices.map((c,i)=>`<button class="ch${done&&i===q.answer?' ok':done&&i===quiz.pick?' no':''}" data-c="${i}"${done?' disabled':''}>${esc(c)}</button>`).join('')+
+    (done?`<p class="rh">${quiz.pick===q.answer?'정답이에요.':'아쉬워요.'} ${esc(typeof q.why==='string'?q.why:'')}</p><div class="rbtn"><button class="btn pri" data-q="next">${quiz.i+1<quiz.qs.length?'다음 문제':'결과 보기'}</button><button class="btn sec" data-q="close">그만하기</button></div>`:'')+`</div>`}
+$('quiz').addEventListener('click',ev=>{const c=ev.target.closest('[data-c]'),b=ev.target.closest('[data-q]');
+  if(c&&quiz&&quiz.qs&&quiz.pick<0){quiz.pick=+c.dataset.c;const q=quiz.qs[quiz.i];if(quiz.pick===q.answer)quiz.score++;else{const e=entries.find(x=>x.id===q.id);if(e)safe(store.put({...e,ms:(e.ms||0)+1}))}drawQuiz()}
+  else if(b&&quiz){if(b.dataset.q==='next'){quiz.i++;quiz.pick=-1}else quiz=null;drawQuiz()}});
+
+/* weekly recap */
+let RECAP=null;try{RECAP=JSON.parse(lsGet('learnlog.recap')||'null')}catch(x){}
+function drawRecap(){const r=RECAP;$('recap').innerHTML=r&&typeof r.text==='string'?md(r.text)+`<p class="bl">${esc(r.at)}에 만든 회고예요.</p>`:'<p>최근 7일 기록을 Claude가 읽고, 배운 것 요약과 더 채우면 좋은 부분을 정리해 줘요.</p>'}
+$('rcbtn').onclick=async()=>{const from=addDays(Date.now(),-6),src=entries.filter(e=>e.createdAt>=from).sort((a,b)=>a.createdAt-b.createdAt).slice(-40);if(!src.length){toast('최근 7일 동안 기록이 없어요');return}if(!needAI())return;
+  const b=$('rcbtn');b.disabled=true;b.textContent='회고를 쓰는 중…';
+  try{const t=await ask('다음은 한 학생이 최근 7일 동안 직접 적은 학습 기록이다. 이 학생에게 말하듯 한국어 마크다운으로 간결한 주간 회고를 써라. 구성: "## 이번 주에 배운 것"(3~5줄 요약), "## 잘 잡힌 부분", "## 더 채우면 좋은 부분"(기록에서 빠졌거나 얕게 적힌 개념), "## 다음 주 제안"(2~3개). 기록에 없는 사실을 지어내지 말 것. 전체 300~600자.\n\n기록:\n'+JSON.stringify(src.map(e=>({date:dkey(e.createdAt),title:e.title,tag:e.tag||'',note:String(e.note||'').slice(0,1200),confused:e.ms||0}))));
+    const d=new Date();RECAP={text:String(t).slice(0,6000),at:`${d.getMonth()+1}월 ${d.getDate()}일`};lsSet('learnlog.recap',JSON.stringify(RECAP));drawRecap()}catch(e){toast(aiErr(e))}
+  b.disabled=false;b.textContent='AI로 회고 만들기'};
+
 /* backup: this app keeps data on the device only */
-$('bk').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(entries,null,1)],{type:'application/json'}));a.download='배운것-백업-'+dkey(Date.now())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 $('rs').onclick=()=>$('rf').click();
 $('rf').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;
   try{const a=JSON.parse(await f.text());if(!Array.isArray(a))throw 0;let c=0;
     for(const x of a){if(!x||typeof x.id!=='string'||typeof x.title!=='string'||!(Number(x.createdAt)>0))continue;
-      const v={id:x.id.slice(0,60),title:x.title.slice(0,120),note:String(x.note||'').slice(0,4000),tag:String(x.tag||'').slice(0,30),starred:!!x.starred,createdAt:Number(x.createdAt),updatedAt:Number(x.updatedAt)||Number(x.createdAt),rv:Math.max(0,Math.min(9,Math.floor(Number(x.rv)||0))),due:Number(x.due)||0,ms:Math.max(0,Math.min(999,Math.floor(Number(x.ms)||0)))};
+      const v={id:x.id.slice(0,60),title:x.title.slice(0,120),note:String(x.note||'').slice(0,4000),tag:String(x.tag||'').slice(0,30),starred:!!x.starred,createdAt:Number(x.createdAt),updatedAt:Number(x.updatedAt)||Number(x.createdAt),rv:Math.max(0,Math.min(9,Math.floor(Number(x.rv)||0))),due:Number(x.due)||0,ms:Math.max(0,Math.min(999,Math.floor(Number(x.ms)||0))),grp:String(x.grp||'').slice(0,30),imgs:[]};await takeImgs(x,v);
       const i=entries.findIndex(e=>e.id===v.id);if(i<0){entries.push(v);c++}else if(v.updatedAt>(entries[i].updatedAt||0)){entries[i]=v;c++}}
     store.saveLocal();render();toast(c?c+'개를 불러왔어요':'새로 불러올 기록이 없어요')}catch(e){toast('백업 파일을 읽지 못했어요')}};
-if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(!window.claude&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 /* phones: keep the shape above the on-screen keyboard and inside the visible area */
 function vvFit(){const h=vv?vv.height:innerHeight,kb=vv?Math.max(0,innerHeight-vv.height-vv.offsetTop):0;
@@ -503,7 +635,7 @@ function vvFit(){const h=vv?vv.height:innerHeight,kb=vv?Math.max(0,innerHeight-v
 if(vv){vv.addEventListener('resize',vvFit);vv.addEventListener('scroll',vvFit)}
 addEventListener('resize',()=>{moveInd(true);measure();vvFit();const[w,h,r]=dims(state);W.snap(w);H.snap(h);R.snap(r)});
 (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>moveInd(true));
-moveInd(true);go('idle');vvFit();render();store.init();
+moveInd(true);go('idle');vvFit();render();drawRecap();store.init();
 }
 </script>
 </body>
