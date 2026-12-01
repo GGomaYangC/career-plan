@@ -319,6 +319,14 @@ html{scroll-padding-bottom:130px}
 .btn.pri:hover,.chip.on:hover{opacity:.88}.spo:not(.on):hover{background:color-mix(in srgb,var(--ink) 14%,var(--soft))}.lnk:hover{color:var(--ink)}
 .heat i[data-d]:hover{outline:2px solid var(--ink);outline-offset:1px}
 }
+
+/* round four */
+.frow{position:sticky;top:0;z-index:6;background:var(--bg);padding:8px 0;margin:-8px 0 6px}
+#fsrch{display:none;margin-left:auto}
+.chip small{opacity:.75}.tabs small,#bar small{opacity:1}kbd{opacity:.75}
+@media(max-width:600px){#fsrch{display:inline-flex;align-items:center;justify-content:center}}
+@media(pointer:coarse){.chip,.tb .chip,.tbm .chip,.trow .chip,.wsug .chip,.qd .chip,.it .meta .chip{min-height:44px}.seg button{min-height:38px}#fd{min-height:44px}}
+@media(min-width:1100px){.wrap{max-width:860px}}
 </style>
 </head>
 <body>
@@ -335,7 +343,7 @@ html{scroll-padding-bottom:130px}
   <nav class="tabs" id="tabs" role="tablist"><i class="ind" id="ind"></i><button role="tab" data-v="log" class="on">기록</button><button role="tab" data-v="review">복습<small id="rb"></small></button><button role="tab" data-v="stats">통계</button></nav>
 
   <section id="v-log">
-    <div class="frow"><button class="chip" id="fbtn" aria-expanded="false" aria-controls="fpanel">필터</button><button class="chip" id="selb" aria-pressed="false">선택</button><span id="fsum" style="display:contents"></span></div>
+    <div class="frow"><button class="chip" id="fbtn" aria-expanded="false" aria-controls="fpanel">필터</button><button class="chip" id="selb" aria-pressed="false">선택</button><span id="fsum" style="display:contents"></span><button class="chip" id="fsrch">검색</button></div>
     <div id="fpanel" hidden>
     <div class="gch" id="gchips"></div>
     <div class="filters">
@@ -395,7 +403,7 @@ html{scroll-padding-bottom:130px}
       <div class="wsug" id="wsug"></div><div class="pics" id="pics"></div>
       <div class="trow"><input id="fg" maxlength="60" placeholder="분야 (쉼표로 여러 개)" aria-label="분야"><span id="tsug" style="display:contents"></span></div>
       <div class="trow"><input id="fgr" maxlength="30" placeholder="묶음 (예: 2026-2학기)" aria-label="묶음" style="flex:1 1 140px;border:0;background:var(--soft);border-radius:10px;padding:8px 12px;font-size:16px;outline:none"><span id="gsug" style="display:contents"></span><input type="file" id="pf" accept="image/*" multiple hidden></div>
-      <div class="ff"><small id="hint">⌘↵ 저장 · esc 닫기</small><button type="button" class="btn" id="pdel" hidden>예정 삭제</button><div><button type="button" class="btn" id="cancel">취소</button> <button type="submit" class="btn pri" id="savb">저장</button></div></div>
+      <div class="ff"><small id="hint">⌘↵ 저장 · esc 닫기</small><button type="button" class="btn" id="pdel" hidden>예정 삭제</button><div><button type="button" class="btn" id="cancel">닫기</button> <button type="submit" class="btn pri" id="savb">저장</button></div></div>
     </form>
   </div>
   <div class="lay solid" data-s="saving"><svg width="26" height="26" viewBox="0 0 26 26" id="spin"><path d="M13 3a10 10 0 0 1 10 10" /></svg></div>
@@ -874,7 +882,7 @@ function renderMore(){const d=new Date(),y=d.getFullYear(),mo=d.getMonth(),inM=(
 
 /* trash, backup age and "on this day" */
 $('list').addEventListener('click',ev=>{const b=ev.target.closest('[data-tr]');if(!b)return;const id=b.closest('.it').dataset.id,e=trash.find(x=>x.id===id);if(!e)return;
-  if(b.dataset.tr==='back'){const{deletedAt,...live}=e;safe(store.put(live));toast('되살렸어요','보기',()=>jump(id))}else if(b.dataset.sure){trash=trash.filter(x=>x.id!==id);store.saveLocal();render();toast('완전히 삭제했어요')}else{b.dataset.sure='1';b.textContent='한 번 더 누르면 삭제';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='완전히 삭제'}},3000)}});
+  if(b.dataset.tr==='back'){const{deletedAt,...live}=e;safe(store.put(live));toast('되살렸어요','보기',()=>jump(id));setTimeout(()=>{if(trashV&&!trash.length){trashV=false;render()}},500)}else if(b.dataset.sure){trash=trash.filter(x=>x.id!==id);store.saveLocal();render();toast('완전히 삭제했어요')}else{b.dataset.sure='1';b.textContent='한 번 더 누르면 삭제';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='완전히 삭제'}},3000)}});
 function bkText(){const t=Number(lsGet('learnlog.bk')),n=t?Math.floor((Date.now()-t)/864e5):-1;return'기록은 이 기기에만 저장돼요. '+(n<0?'아직 백업한 적이 없어요.':n===0?'오늘 백업했어요.':`마지막 백업은 ${n}일 전이에요.`)}
 function agoLine(){const out=[];for(const[n,l] of [[7,'일주일 전'],[30,'한 달 전'],[365,'1년 전']]){const k=dkey(addDays(Date.now(),-n)),e=entries.find(x=>dkey(x.createdAt)===k);if(e)out.push(`${l} 오늘: <a href="#" class="wl" data-id="${esc(e.id)}">${esc(e.title)}</a>`)}
   return out.length?`<p class="bl" style="margin:0 0 14px">${out.join(' · ')}</p>`:''}
@@ -1099,6 +1107,8 @@ $('tact').addEventListener('focus',()=>{if(state==='toast')clearTimeout(toastT)}
 $('tmsg').setAttribute('role','status');$('form').setAttribute('role','dialog');$('form').setAttribute('aria-label','기록 쓰기');for(const d of document.querySelectorAll('[role=dialog]'))d.setAttribute('aria-modal','true');
 for(const b of tabs.querySelectorAll('button'))b.setAttribute('aria-selected',b.dataset.v===view);
 $('heat').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('i[data-d]')){e.preventDefault();e.target.click()}});
+
+$('fsrch').addEventListener('click',()=>$('kbtn').click());$('svg').setAttribute('role','img');$('svg').setAttribute('aria-label','주별 기록 수 막대 차트');
 
 /* backup: this app keeps data on the device only */
 $('rs').onclick=()=>$('rf').click();
