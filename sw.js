@@ -1,4 +1,4 @@
-const C='baeun-v32',SHELL=['./','index.html','app2.webmanifest','appicon2-192.png','appicon2-512.png','appicon2-180.png'];
+const C='baeun-v33',SHELL=['./','index.html','app2.webmanifest','appicon2-192.png','appicon2-512.png','appicon2-180.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x!=='imprint-share').map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);

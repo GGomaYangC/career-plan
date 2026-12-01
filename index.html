@@ -342,6 +342,16 @@ html{scroll-padding-bottom:130px}
 .it .meta .an{font-size:13px}.it.pl .meta .tag:not(:first-child){flex:0 1 auto}
 .fh{flex-wrap:wrap;gap:6px}
 @media(max-width:600px){#kbtn{display:none}#bulkp,#synp,#anmp{top:auto;bottom:calc(12px + env(safe-area-inset-bottom))}.frow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.frow>*{flex:none}#fsrch{order:-1;margin-left:0}}
+
+/* plain-language pass: how-to sheet */
+#help{position:fixed;inset:0;z-index:40}
+#helpp{position:absolute;left:50%;top:50%;width:min(520px,calc(100vw - 24px));transform:translate(-50%,-50%);background:var(--card);border-radius:20px;box-shadow:0 0 0 1px var(--line),0 24px 60px -12px var(--sh);padding:22px 20px 16px;max-height:calc(var(--vvh,100vh) - 24px);overflow-y:auto}
+#helpp h2{font-size:22px;margin:0 0 4px}#helpp>p{margin:0 0 14px;color:var(--mute);font-size:14px}
+.hw{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.hw i{width:34px;height:34px;border-radius:999px;background:var(--solid);color:var(--on);display:grid;place-items:center;font-style:normal;font-weight:700;font-size:15px}
+.hw b{display:block;font-size:16px;margin-bottom:2px}.hw span{font-size:14px;line-height:1.55;color:var(--mute)}.hw em{font-style:normal;color:var(--ink);font-weight:600}
+#helpp .btn{width:100%;margin-top:10px;min-height:48px}
+@media(max-width:600px){#helpp{top:auto;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%)}}
 </style>
 </head>
 <body>
@@ -416,8 +426,8 @@ html{scroll-padding-bottom:130px}
       <textarea id="fn" rows="5" maxlength="4000" placeholder="핵심 내용, 헷갈렸던 점… 위 버튼을 누르면 코드, 표, 체크 목록이 자동으로 들어가요" aria-label="내용"></textarea>
       <div class="nt open" id="pv" hidden></div>
       <div class="wsug" id="wsug"></div><div class="pics" id="pics"></div>
-      <div class="trow"><input id="fg" maxlength="60" placeholder="분야 (쉼표로 여러 개)" aria-label="분야"><span id="tsug" style="display:contents"></span></div>
-      <div class="trow"><input id="fgr" maxlength="30" placeholder="묶음 (예: 2026-2학기)" aria-label="묶음" style="flex:1 1 140px;border:0;background:var(--soft);border-radius:10px;padding:8px 12px;font-size:16px;outline:none"><span id="gsug" style="display:contents"></span><input type="file" id="pf" accept="image/*" multiple hidden></div>
+      <div class="trow"><input id="fg" maxlength="60" placeholder="분야 · 주제 이름표 (예: 자료구조)" aria-label="분야"><span id="tsug" style="display:contents"></span></div>
+      <div class="trow"><input id="fgr" maxlength="30" placeholder="묶음 · 큰 폴더 (예: 2026-2학기)" aria-label="묶음" style="flex:1 1 140px;border:0;background:var(--soft);border-radius:10px;padding:8px 12px;font-size:16px;outline:none"><span id="gsug" style="display:contents"></span><input type="file" id="pf" accept="image/*" multiple hidden></div>
       <div class="ff"><small id="hint">⌘↵ 저장 · esc 닫기</small><button type="button" class="btn" id="pdel" hidden>예정 삭제</button><div><button type="button" class="btn" id="cancel">닫기</button> <button type="submit" class="btn pri" id="savb">저장</button></div></div>
     </form>
   </div>
@@ -456,6 +466,15 @@ html{scroll-padding-bottom:130px}
   <div class="sbt"><b id="seln">0개 선택</b><span><button class="chip" id="selall">전체 선택</button><button class="chip" id="seldone">완료</button></span></div>
   <div class="sbb"><button data-s="star"><svg viewBox="0 0 24 24"><path d="M12 3.6l2.55 5.2 5.75.84-4.15 4.05.98 5.71L12 16.7l-5.13 2.7.98-5.71L3.7 9.64l5.75-.84z"/></svg>즐겨찾기</button><button data-s="pin"><svg viewBox="0 0 24 24"><path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/></svg>고정</button><button data-s="grp"><svg viewBox="0 0 24 24"><path d="M4 7.5h6l2 2h8v9H4z"/></svg>묶음</button><button data-s="del"><svg viewBox="0 0 24 24"><path d="M4.5 7h15"/><path d="M9.5 7V4.5h5V7"/><path d="M6.5 7l.9 12.5h9.2L17.5 7"/></svg>삭제</button></div>
 </div>
+<div id="help" hidden><div class="scrim" id="helpx"></div><div id="helpp" role="dialog" aria-label="사용법">
+  <h2>Imprint 사용법</h2><p>배운 걸 적어 두면, 잊을 때쯤 다시 물어봐 주는 앱이에요.</p>
+  <div class="hw"><i>1</i><div><b>적기</b><span>아래 가운데 <em>＋</em> 를 눌러 오늘 배운 걸 적어요. 제목만 써도 돼요.</span></div></div>
+  <div class="hw"><i>2</i><div><b>다시 보기 (복습)</b><span>적은 건 1일·3일·7일·30일 뒤에 <em>복습</em> 탭에 다시 나와요. 떠올려 본 뒤 <em>기억나요</em>나 <em>헷갈려요</em>를 눌러요. 헷갈린 건 내일 또 나와요.</span></div></div>
+  <div class="hw"><i>3</i><div><b>나중에 공부할 것 (학습 예정)</b><span><em>＋</em> 를 누르고 위쪽 <em>학습 예정</em>으로 바꾼 뒤 날짜를 골라요. 그날이 되면 목록 맨 위에 떠요. 공부한 뒤 <em>학습 시작</em>을 누르면 배운 기록으로 바뀌어요.</span></div></div>
+  <div class="hw"><i>4</i><div><b>정리 (안 해도 돼요)</b><span><em>분야</em>는 주제 이름표(예: 자료구조), <em>묶음</em>은 큰 폴더(예: 2026-2학기)예요. 목록 위 <em>필터</em>에서 골라 볼 수 있어요.</span></div></div>
+  <div class="hw"><i>5</i><div><b>Claude에서 가져오기</b><span>Claude에게 "Imprint에 올려줘"라고 하면 글을 만들어 줘요. 그 글을 복사해서 <em>메뉴 → Claude에서 받은 글 넣기</em>에 붙여 넣어요.</span></div></div>
+  <button class="btn pri" id="helpok">알겠어요</button>
+</div></div>
 <div id="gset" hidden><div class="scrim" id="gsetx"></div><div id="gsetp" role="dialog" aria-label="묶음 바꾸기">
   <h2>묶음 바꾸기</h2>
   <p>선택한 기록을 넣을 묶음 이름을 적어요. 비워 두고 적용하면 묶음에서 빠져요.</p>
@@ -574,7 +593,7 @@ const ic=(a,on,label)=>`<button class="ic${on?' on':''}" data-a="${a}" aria-labe
 function render(){TM=null;BL=null;
   const n=entries.length,st=streak();
   const dn=dueList().length,rbt=dn?String(dn):'';
-  $('sub').textContent=n?[entries.some(e=>dkey(e.createdAt)===dkey(Date.now()))?'오늘 기록 완료':'오늘 기록 전',dn?`복습 ${dn}개`:'복습 끝',st?st+'일 연속':''].filter(Boolean).join(' · '):'배운 것을 새겨 두는 곳';
+  $('sub').textContent=n?[dn?`복습할 것 ${dn}개`:'오늘 복습 끝',entries.some(e=>dkey(e.createdAt)===dkey(Date.now()))?'오늘 적음':'오늘 아직 안 적음',st>1?st+'일째 연속':''].filter(Boolean).join(' · '):'아래 ＋ 를 눌러 오늘 배운 걸 적어 보세요';
   $('rb2').textContent=rbt;if($('rb').textContent!==rbt){$('rb').textContent=rbt;moveInd(true)}
   const gs=grpCounts();if(grpF&&!gs.some(g=>g[0]===grpF))grpF='';const base=grpF?entries.filter(e=>e.grp===grpF):entries;
   $('gchips').innerHTML=gs.length?`<button class="chip${grpF?'':' on'}" data-g="">모든 묶음</button>`+gs.map(([g,c])=>`<button class="chip${g===grpF?' on':''}" data-g="${esc(g)}">${esc(g)}<small>${c}</small></button>`).join(''):'';
@@ -582,15 +601,15 @@ function render(){TM=null;BL=null;
   $('chips').innerHTML=`<button class="chip${tagF?'':' on'}" data-t="">전체<small>${base.length}</small></button>`+(hn?`<button class="chip${tagF==='!hard'?' on':''}" data-t="!hard">헷갈린 것<small>${hn}</small></button>`:'')+tcb.map(([t,c])=>`<button class="chip${t===tagF?' on':''}" data-t="${esc(t)}">#${esc(t)}<small>${c}</small></button>`).join('');
   $('fsum').innerHTML=trashV?'<button class="chip on" data-x="trash">휴지통 보는 중 ✕</button>':(dayF?`<button class="chip on" data-x="day">${Number(dayF.slice(5,7))}월 ${Number(dayF.slice(8))}일 ✕</button>`:'')+(grpF?`<button class="chip on" data-x="grp">${esc(grpF)} ✕</button>`:'')+(tagF?`<button class="chip on" data-x="tag">${tagF==='!hard'?'헷갈린 것':'#'+esc(tagF)} ✕</button>`:'')+(favOnly?'<button class="chip on" data-x="fav">즐겨찾기 ✕</button>':'');
   $('fbtn').hidden=trashV||!n;if(trashV&&selOn){selOn=false;picked.clear();document.body.classList.remove('selmode')}$('selb').hidden=trashV||!(n||plans.length);$('selb').textContent=selOn?'선택 취소':'선택';$('selb').setAttribute('aria-pressed',selOn);$('selb').classList.toggle('on',selOn);if(trashV)$('fpanel').hidden=true;$('ago').innerHTML=agoLine();
-  const itemH=e=>{const d=new Date(e.createdAt);return`<article class="it${selc(e.id)}" id="e-${esc(e.id)}" data-id="${esc(e.id)}" tabindex="0"><div class="ih">${ckH(e.id)}<h3>${e.starred?`<svg class="st" viewBox="0 0 24 24" aria-label="즐겨찾기">${I.star}</svg>`:''}${esc(e.title)}</h3></div>${exH(e.note)}${pics(e)}<div class="meta">${tagH(e)}${e.grp?`<span class="tag g">${esc(e.grp)}</span>`:''}${e.anim?'<span class="an">▶ 애니메이션</span>':''}<span class="rvs">${(e.rv||0)>=IV.length?'복습 완료':'복습 '+(e.rv||0)+'/'+IV.length}${hard(e)?' · 헷갈림 '+(Number(e.ms)||0):''}</span></div></article>`};
+  const itemH=e=>{const d=new Date(e.createdAt);return`<article class="it${selc(e.id)}" id="e-${esc(e.id)}" data-id="${esc(e.id)}" tabindex="0"><div class="ih">${ckH(e.id)}<h3>${e.starred?`<svg class="st" viewBox="0 0 24 24" aria-label="즐겨찾기">${I.star}</svg>`:''}${esc(e.title)}</h3></div>${exH(e.note)}${pics(e)}<div class="meta">${tagH(e)}${e.grp?`<span class="tag g">${esc(e.grp)}</span>`:''}${e.anim?'<span class="an">▶ 애니메이션</span>':''}<span class="rvs">${(e.rv||0)>=IV.length?'복습 다 함':'복습 '+(e.rv||0)+'/'+IV.length+'번'}${hard(e)?' · 헷갈림 '+(Number(e.ms)||0):''}</span></div></article>`};
   const list0=base.filter(e=>(!dayF||dkey(e.createdAt)===dayF)&&(!tagF||(tagF==='!hard'?hard(e):tagsOf(e).includes(tagF)))&&(!favOnly||e.starred)).sort((a,b)=>b.createdAt-a.createdAt);const list=list0;ORDER=(dayF?list:[...list.filter(e=>e.pin),...list.filter(e=>!e.pin)]).map(e=>e.id);
   if(trashV){
     $('list').innerHTML=trash.length?'<div class="items">'+[...trash].sort((a,b)=>b.deletedAt-a.deletedAt).map(e=>`<article class="it" data-id="${esc(e.id)}"><div class="ih"><h3>${esc(e.title)}</h3></div><div class="meta"><span>${(n=>n?n+'일 전에 지움':'오늘 지움')(Math.max(0,Math.round((Date.now()-Number(e.deletedAt))/864e5)))} · 지운 지 30일이 되면 완전히 사라져요</span></div><div class="rbtn" style="margin-top:12px"><button class="btn sec" data-tr="back">되살리기</button><button class="btn" data-tr="kill">완전히 삭제</button></div></article>`).join('')+'</div>':'<div class="empty"><b>휴지통이 비어 있어요</b>지운 기록은 30일 동안 여기에 남아요.</div>'}
   else if(!list.length){$('list').innerHTML=n?`<div class="empty"><b>조건에 맞는 기록이 없어요</b>필터를 바꿔 보세요.</div>`:`<div class="empty"><b>아직 기록이 없어요</b>${TOUCH?'아래 버튼을 눌러 오늘 배운 것을 남겨 보세요.':'아래 버튼이나 <kbd>N</kbd> 키로 오늘 배운 것을 남겨 보세요.'}</div>`}
   else{const pins=dayF?[]:list.filter(e=>e.pin),rest=pins.length?list.filter(e=>!e.pin):list,g=[];for(const e of rest){const k=dkey(e.createdAt);if(!g.length||g[g.length-1].k!==k)g.push({k,ms:e.createdAt,a:[]});g[g.length-1].a.push(e)}
-    $('list').innerHTML=(pins.length?`<div class="day"><div class="dl"><b>고정됨</b><span>${pins.length}개</span></div><div class="items">${pins.map(itemH).join('')}</div></div>`:'')+g.map(x=>{const[l,s]=dayLabel(x.ms);return`<div class="day"><div class="dl"><b>${l}</b><span>${s}</span></div><div class="items">${x.a.map(itemH).join('')}</div></div>`}).join('')}
+    $('list').innerHTML=(pins.length?`<div class="day"><div class="dl"><b>맨 위에 고정한 것</b><span>${pins.length}개</span></div><div class="items">${pins.map(itemH).join('')}</div></div>`:'')+g.map(x=>{const[l,s]=dayLabel(x.ms);return`<div class="day"><div class="dl"><b>${l}</b><span>${s}</span></div><div class="items">${x.a.map(itemH).join('')}</div></div>`}).join('')}
   PLV=!trashV&&!dayF&&!tagF&&!grpF&&!favOnly&&plans.length>0;if(PLV)$('list').insertAdjacentHTML('afterbegin',planH());
-  const pn=plans.filter(p=>p.planAt<=addDays(Date.now(),0)).length;if(pn)$('sub').textContent=`학습 ${pn}개 · `+$('sub').textContent;
+  const pn=plans.filter(p=>p.planAt<=addDays(Date.now(),0)).length;if(pn)$('sub').textContent=`공부할 것 ${pn}개 · `+$('sub').textContent;subLog=$('sub').textContent;subFix();
   measure();renderReview();renderHeat();hydrate();fcBar();renderMore();drawDet();drawSel();
   const tw=wk(Date.now());
   $('k1').textContent=n;$('k2').textContent=entries.filter(e=>wk(e.createdAt)===tw).length;$('k3').textContent=st;$('k4').textContent=tc.length;
@@ -610,7 +629,8 @@ const tabs=$('tabs'),IL=new Sp(0),IR=new Sp(0);
 function moveInd(snap){const b=tabs.querySelector('.on'),l=b.offsetLeft,r=l+b.offsetWidth;
   if(snap){IL.snap(l);IR.snap(r);return}const right=r>IR.target;IL.to(l,right?13:24);IR.to(r,right?24:13)}
 drawers.push(t=>{const l=IL.get(t),r=IR.get(t);$('ind').style.left=l+'px';$('ind').style.width=Math.max(0,r-l)+'px';return IL.busy||IR.busy});
-function setView(v){$('ttl').textContent=v==='review'?'복습':v==='stats'?'통계':'Imprint';if(selOn&&v!=='log'){selOn=false;picked.clear();document.body.classList.remove('selmode')}view=v;document.body.classList.toggle('vstats',v==='stats');barOn(v);for(const b of tabs.querySelectorAll('button')){b.classList.toggle('on',b.dataset.v===v);b.setAttribute('aria-selected',b.dataset.v===v)}
+let subLog='';function subFix(){$('sub').textContent=view==='review'?'적어 둔 걸 잊기 전에 다시 떠올려 보는 곳이에요':view==='stats'?'얼마나 꾸준히 적고 복습했는지 보여요':subLog}
+function setView(v){$('ttl').textContent=v==='review'?'복습':v==='stats'?'통계':'Imprint';if(selOn&&v!=='log'){selOn=false;picked.clear();document.body.classList.remove('selmode')}view=v;subFix();document.body.classList.toggle('vstats',v==='stats');barOn(v);for(const b of tabs.querySelectorAll('button')){b.classList.toggle('on',b.dataset.v===v);b.setAttribute('aria-selected',b.dataset.v===v)}
   $('v-log').hidden=v!=='log';$('v-review').hidden=v!=='review';$('v-stats').hidden=v!=='stats';moveInd();if(v==='stats'){CP.snap(0);CP.to(1,5,.99)}
   if(v==='log')measure();if(v==='review'){cardId=null;revId=null;renderReview()}kick()}
 const RC=new Sp(1,20,.9),RO=new Sp(1,20,.9),c01=x=>Math.min(1,Math.max(0,x));
@@ -709,10 +729,10 @@ drawers.push(t=>{const o=Math.min(1,Math.max(0,PO.get(t)));$('scrim').style.opac
 function hl(s,q){if(!q)return esc(s);const i=s.toLowerCase().indexOf(q);return i<0?esc(s):esc(s.slice(0,i))+'<mark>'+esc(s.slice(i,i+q.length))+'</mark>'+esc(s.slice(i+q.length))}
 function renderRes(){const q=$('q').value.trim().toLowerCase().replace(/^#/,'');
   const menu=palMode==='menu',wide=innerWidth>600,nav=[{l:'새로 배운 것 기록',s:'N',f:()=>openCompose()},{l:'복습 시작',s:'',f:()=>setView('review')},{l:'통계 보기',s:'',f:()=>setView('stats')},{l:'기록 보기',s:'',f:()=>setView('log')}],
-    local=store.mode==='local'&&!window.claude,fi=FZS.indexOf(FZ),tools=[...(local?[{l:'휴지통'+(trash.length?' ('+trash.length+'개)':''),s:'',f:()=>{trashV=true;setView('log');render();scrollTo({top:0})}}]:[]),{l:'글자 크기: '+FZN[fi]+' (누르면 '+FZN[(fi+1)%3]+')',s:'',f:nextFz,keep:1},{l:'Claude에서 받은 글 넣기',s:'',f:()=>openBulk('')},...(local?[{l:'기기 간 동기화'+(SY.on()?' (켜짐)':''),s:'',f:openSyn},...(SY.on()?[{l:'지금 맞추기',s:'',f:()=>{sync().then(()=>toast(lsGet('learnlog.sy.err')?syErr(lsGet('learnlog.sy.err')):'다른 기기와 맞췄어요'))}}]:[])]:[]),{l:'아무 기록이나 다시 보기',s:'',f:()=>{if(entries.length)jump(entries[Math.floor(Math.random()*entries.length)].id)}},...(local?[{l:'백업 파일 저장',s:'',f:()=>$('bk').click()},{l:'백업 불러오기',s:'',f:()=>$('rf').click()},{l:'마크다운으로 내보내기',s:'',f:()=>$('mdx').click()}]:[])],
+    local=store.mode==='local'&&!window.claude,fi=FZS.indexOf(FZ),tools=[{l:'사용법 보기',s:'',f:openHelp},...(local?[{l:'휴지통'+(trash.length?' ('+trash.length+'개)':''),s:'',f:()=>{trashV=true;setView('log');render();scrollTo({top:0})}}]:[]),{l:'글자 크기: '+FZN[fi]+' (누르면 '+FZN[(fi+1)%3]+')',s:'',f:nextFz,keep:1},{l:'Claude에서 받은 글 넣기',s:'',f:()=>openBulk('')},...(local?[{l:'폰·PC 기록 맞추기 (동기화)'+(SY.on()?' · 켜짐':''),s:'',f:openSyn},...(SY.on()?[{l:'지금 맞추기',s:'',f:()=>{sync().then(()=>toast(lsGet('learnlog.sy.err')?syErr(lsGet('learnlog.sy.err')):'다른 기기와 맞췄어요'))}}]:[])]:[]),{l:'아무 기록이나 하나 보기',s:'',f:()=>{if(entries.length)jump(entries[Math.floor(Math.random()*entries.length)].id)}},...(local?[{l:'백업 파일로 저장 (기록 보관용)',s:'',f:()=>$('bk').click()},{l:'백업 불러오기',s:'',f:()=>$('rf').click()},{l:'글 파일(.md)로 내보내기',s:'',f:()=>$('mdx').click()}]:[])],
     cmds=(menu?tools:wide?[...nav,...tools]:q?tools:[]).filter(c=>!q||c.l.toLowerCase().includes(q));
   const es=menu?[]:[...entries,...(q?plans:[])].filter(e=>!q||[e.title,e.note,e.tag,e.grp].some(v=>(v||'').toLowerCase().includes(q))).sort((a,b)=>b.createdAt-a.createdAt).slice(0,q?20:6);
-  items=[...es.map(e=>({e,f:()=>{const q1=$('q').value;openDet(e.id);palBack=q1.trim()?q1:null}})),...cmds];sel=Math.min(sel,Math.max(0,items.length-1));const grp3=l=>/백업|내보내기/.test(l)?3:/Claude|동기화|맞추기/.test(l)?2:1;let i=0,h='';
+  items=[...es.map(e=>({e,f:()=>{const q1=$('q').value;openDet(e.id);palBack=q1.trim()?q1:null}})),...cmds];sel=Math.min(sel,Math.max(0,items.length-1));const grp3=l=>/사용법/.test(l)?0:/백업|내보내기/.test(l)?3:/Claude|동기화|맞추기/.test(l)?2:1;let i=0,h='';
   if(es.length)h+=`<div class="rg">${q?'검색 결과':'최근 기록'}</div>`+es.map(e=>{const d=new Date(e.createdAt);return`<button class="r e${i===sel?' on':''}" data-i="${i++}"><span class="rt">${e.plan?'<span class="pt">예정</span>':''}${hl(e.title,q)}${xc(e,q)}</span><span class="rs">${tagsOf(e).length?esc(tagsOf(e).map(t=>'#'+t).join(' '))+' · ':''}${d.getMonth()+1}/${d.getDate()}</span></button>`}).join('');
   if(cmds.length)h+=`<div class="rg">${menu?'메뉴':'바로가기'}</div>`+cmds.map((c,k)=>(menu&&k&&grp3(c.l)!==grp3(cmds[k-1].l)?'<div class="rgd"></div>':'')+`<button class="r${i===sel?' on':''}" data-i="${i++}"><span class="rt">${esc(c.l)}</span>${c.s?`<kbd>${c.s}</kbd>`:''}</button>`).join('');
   $('res').innerHTML=h||`<div class="rg" style="padding:18px 12px">${q?`‘${esc(q)}’에 맞는 기록이 없어요`:'아직 검색할 기록이 없어요'}</div>`;
@@ -907,7 +927,7 @@ function grow(){const ta=$('fn');ta.style.height='auto';const cap=Math.max(152,(
 $('fn').addEventListener('input',()=>{const h=$('fn').offsetHeight;grow();if($('fn').offsetHeight!==h)vvFit()});
 $('tgl').addEventListener('click',()=>$('tog').click());
 let guardOn=false;function guard(){if(guardOn||window.claude)return;try{history.pushState({ov:1},'');guardOn=true}catch(x){}}
-addEventListener('popstate',()=>{guardOn=false;if(!$('lb').hidden)$('lb').hidden=true;else if(!$('gset').hidden)closeGset();else if(!$('anm').hidden)closeAnm();else if(!$('bulk').hidden)closeBulk();else if(!$('syn').hidden)closeSyn();else if(palOpen)closePal();else if(state==='compose')closeCompose();else if(detId){closeDet();if(palBack!=null){const q0=palBack;palBack=null;$('kbtn').click();$('q').value=q0;$('q').dispatchEvent(new Event('input'))}}else if(selOn)setSel(false);else if(trashV||dayF){const d=dayF&&dayBack;trashV=false;dayF='';dayBack=false;render();if(d){setView('stats');requestAnimationFrame(()=>$('heat').scrollIntoView({block:'center'}))}}else if(tagF||grpF){tagF='';grpF='';render()}else if(!$('fpanel').hidden)$('fbtn').click();else if(view!=='log')setView('log');reguard()});
+addEventListener('popstate',()=>{guardOn=false;if(!$('help').hidden)$('help').hidden=true;else if(!$('lb').hidden)$('lb').hidden=true;else if(!$('gset').hidden)closeGset();else if(!$('anm').hidden)closeAnm();else if(!$('bulk').hidden)closeBulk();else if(!$('syn').hidden)closeSyn();else if(palOpen)closePal();else if(state==='compose')closeCompose();else if(detId){closeDet();if(palBack!=null){const q0=palBack;palBack=null;$('kbtn').click();$('q').value=q0;$('q').dispatchEvent(new Event('input'))}}else if(selOn)setSel(false);else if(trashV||dayF){const d=dayF&&dayBack;trashV=false;dayF='';dayBack=false;render();if(d){setView('stats');requestAnimationFrame(()=>$('heat').scrollIntoView({block:'center'}))}}else if(tagF||grpF){tagF='';grpF='';render()}else if(!$('fpanel').hidden)$('fbtn').click();else if(view!=='log')setView('log');reguard()});
 try{history.scrollRestoration='manual'}catch(x){}
 let dayBack=false;function reguard(){setTimeout(()=>{if(view!=='log'||trashV||dayF||tagF||grpF||!$('fpanel').hidden||detId||selOn||state==='compose'||palOpen)guard()},0)}
 document.addEventListener('click',reguard);
@@ -1129,6 +1149,12 @@ function edRestore(e){let d=null;try{d=JSON.parse(localStorage.getItem('learnlog
   $('ft').value=d.t;$('fn').value=d.n;$('fg').value=d.g;$('fgr').value=d.gr;pvLive();const fl=$('fhl');if(fl)fl.textContent='쓰던 수정 내용을 이어서';}
 function edDrop(){try{localStorage.removeItem('learnlog.edraft')}catch(x){}}
 $('form').addEventListener('submit',()=>{if(editId)edDrop()});
+
+/* how-to: opens once by itself, always in the menu */
+function openHelp(){if(state==='toast'){clearTimeout(toastT);go('idle')}$('help').hidden=false;guard();if(!TOUCH)$('helpok').focus()}
+function closeHelp(){if($('help').hidden)return;try{localStorage.setItem('learnlog.help1','1')}catch(x){}if(guardOn)history.back();else $('help').hidden=true}
+$('helpx').onclick=closeHelp;$('helpok').onclick=closeHelp;addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('help').hidden){e.stopPropagation();closeHelp()}},true);
+setTimeout(()=>{let seen='1';try{seen=localStorage.getItem('learnlog.help1')}catch(x){}if(!seen&&state!=='compose'&&!detId&&!palOpen){try{localStorage.setItem('learnlog.help1','1')}catch(x){}openHelp()}},900);
 
 /* backup: this app keeps data on the device only */
 $('rs').onclick=()=>$('rf').click();
